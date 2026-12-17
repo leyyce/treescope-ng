@@ -45,6 +45,9 @@ services:
       target: dev
     # Expose the Vite server to the host machine for live reloading
     command: npm run dev -- --host
+    environment:
+      # Enable polling inside Docker bind mounts (Windows/macOS hosts don't forward inotify events)
+      VITE_USE_POLLING: "true"
     ports:
       - "5173:5173"
     volumes:

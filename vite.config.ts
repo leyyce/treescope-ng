@@ -35,6 +35,16 @@ export default defineConfig(({ mode }) => {
             strictPort: !!env.VITE_PORT,
             // Only add the hmr block if VITE_HMR_HOST is explicitly defined
             ...(env.VITE_HMR_HOST ? { hmr: { host: env.VITE_HMR_HOST } } : {}),
+            // Enable file polling when running inside Docker bind mounts (e.g. Windows/macOS)
+            ...(env.VITE_USE_POLLING === 'true'
+                ? {
+                      watch: {
+                          usePolling: true,
+                          interval: 500,
+                          ignored: ['**/vendor/**', '**/storage/**'],
+                      },
+                  }
+                : {}),
         },
     };
 });
