@@ -10,6 +10,8 @@ use Inertia\Inertia;
 
 class RoleController extends Controller
 {
+    private const SYSTEM_ROLES = ['Super Admin', 'Admin', 'Expert', 'User', 'Guest'];
+
     /**
      * Display a listing of the roles.
      */
@@ -27,7 +29,8 @@ class RoleController extends Controller
 
         return Inertia::render('admin/roles', [
             'roles' => $roles,
-            'permissions' => $permissions
+            'permissions' => $permissions,
+            'systemRoles' => self::SYSTEM_ROLES,
         ]);
     }
 
@@ -89,8 +92,7 @@ class RoleController extends Controller
         }
 
         // Prevent deleting system roles
-        $systemRoles = ['Super Admin', 'Admin', 'Expert', 'User', 'Guest'];
-        if (in_array($role->name, $systemRoles)) {
+        if (in_array($role->name, self::SYSTEM_ROLES)) {
             return back()->withErrors(['error' => 'Cannot delete system role.']);
         }
 

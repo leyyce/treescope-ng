@@ -14,6 +14,7 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { Input } from '@/components/ui/input';
 import { Toaster } from '@/components/ui/sonner';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { usePermissions } from '@/hooks/use-permissions';
 import AppLayout from '@/layouts/app-layout';
 import { Paginator, type BreadcrumbItem, Role, Permission } from '@/types';
@@ -27,6 +28,7 @@ import { Checkbox } from '@/components/ui/checkbox';
 interface RolesPageProps {
     roles: Paginator<Role>;
     permissions: Permission[];
+    systemRoles?: string[];
 }
 
 const breadcrumbs: BreadcrumbItem[] = [
@@ -40,7 +42,11 @@ const breadcrumbs: BreadcrumbItem[] = [
     },
 ];
 
-export default function Roles({ roles, permissions }: RolesPageProps) {
+export default function Roles({
+    roles,
+    permissions,
+    systemRoles = ['Super Admin', 'Admin', 'Expert', 'User', 'Guest'],
+}: RolesPageProps) {
     const { hasPermissions } = usePermissions();
     const [isCreateDialogOpen, setIsCreateDialogOpen] = useState(false);
     const [editingRole, setEditingRole] = useState<Role | null>(null);
@@ -264,20 +270,54 @@ export default function Roles({ roles, permissions }: RolesPageProps) {
                                         <TableCell>{new Date(role.created_at).toLocaleString()}</TableCell>
                                         <TableCell>{new Date(role.updated_at).toLocaleString()}</TableCell>
                                         <TableCell>
-                                            <div className="flex space-x-2">
-                                                {(hasPermissions('edit role') && role.name !== 'Super Admin') && (
-                                                    <Button variant="outline" size="sm" onClick={() => openEditDialog(role)}>
-                                                        <Pencil className="h-4 w-4" />
-                                                        <span className="sr-only">Edit</span>
-                                                    </Button>
-                                                )}
-                                                {hasPermissions('delete role') && (
-                                                    <Button variant="outline" size="sm" onClick={() => openDeleteDialog(role)}>
-                                                        <Trash2 className="h-4 w-4" />
-                                                        <span className="sr-only">Delete</span>
-                                                    </Button>
-                                                )}
-                                            </div>
+                                            <TooltipProvider>
+                                                <div className="flex space-x-2">
+                                                    {hasPermissions('edit role') && (
+                                                        role.name === 'Super Admin' ? (
+                                                            <Tooltip>
+                                                                <TooltipTrigger asChild>
+                                                                    <span className="inline-flex cursor-not-allowed">
+                                                                        <Button variant="outline" size="sm" disabled>
+                                                                            <Pencil className="h-4 w-4" />
+                                                                            <span className="sr-only">Edit</span>
+                                                                        </Button>
+                                                                    </span>
+                                                                </TooltipTrigger>
+                                                                <TooltipContent>
+                                                                    <p>Super Admin role cannot be edited</p>
+                                                                </TooltipContent>
+                                                            </Tooltip>
+                                                        ) : (
+                                                            <Button variant="outline" size="sm" onClick={() => openEditDialog(role)}>
+                                                                <Pencil className="h-4 w-4" />
+                                                                <span className="sr-only">Edit</span>
+                                                            </Button>
+                                                        )
+                                                    )}
+                                                    {hasPermissions('delete role') && (
+                                                        systemRoles.includes(role.name) ? (
+                                                            <Tooltip>
+                                                                <TooltipTrigger asChild>
+                                                                    <span className="inline-flex cursor-not-allowed">
+                                                                        <Button variant="outline" size="sm" disabled>
+                                                                            <Trash2 className="h-4 w-4" />
+                                                                            <span className="sr-only">Delete</span>
+                                                                        </Button>
+                                                                    </span>
+                                                                </TooltipTrigger>
+                                                                <TooltipContent>
+                                                                    <p>System roles cannot be deleted</p>
+                                                                </TooltipContent>
+                                                            </Tooltip>
+                                                        ) : (
+                                                            <Button variant="outline" size="sm" onClick={() => openDeleteDialog(role)}>
+                                                                <Trash2 className="h-4 w-4" />
+                                                                <span className="sr-only">Delete</span>
+                                                            </Button>
+                                                        )
+                                                    )}
+                                                </div>
+                                            </TooltipProvider>
                                         </TableCell>
                                     </TableRow>
                                 ))
