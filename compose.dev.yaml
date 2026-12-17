@@ -68,7 +68,7 @@ services:
 
   # --- Local PostGIS Database ---
   db:
-    image: postgis/postgis
+    image: postgis/postgis:18-3.7
     ports:
       # Expose DB port locally for DB tools
       - "5432:5432"
@@ -77,7 +77,7 @@ services:
       POSTGRES_USER: ${DB_USERNAME}
       POSTGRES_PASSWORD: ${DB_PASSWORD}
     volumes:
-      - pg_data_local:/var/lib/postgresql/data
+      - pg_data_local:/var/lib/postgresql
     healthcheck:
       test: [ "CMD-SHELL", "pg_isready -U ${DB_USERNAME:-treescope} -d ${DB_DATABASE:-treescope}" ]
       interval: 5s
