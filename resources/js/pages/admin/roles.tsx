@@ -143,7 +143,7 @@ export default function Roles({ roles, permissions }: RolesPageProps) {
             }
         }
 
-        form.setData('permissions', currentPermissions);
+        form.setData((prev) => ({ ...prev, permissions: currentPermissions }));
     };
 
     return (

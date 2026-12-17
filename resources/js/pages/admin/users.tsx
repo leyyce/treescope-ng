@@ -195,7 +195,7 @@ export default function Users({ users, roles, filters }: UsersPageProps) {
       }
     }
 
-    form.setData('roles', currentRoles);
+    form.setData((prev) => ({ ...prev, roles: currentRoles }));
   };
 
   return (
