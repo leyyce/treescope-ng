@@ -21,6 +21,12 @@ RUN install-php-extensions \
 # SECURITY: Hide PHP version from response headers
 RUN echo "expose_php = Off" > $PHP_INI_DIR/conf.d/99-hide-php.ini
 
+# Allow configuring PHP upload limits at runtime via .env (derived in docker/entrypoint.sh)
+ENV PHP_UPLOAD_MAX_FILESIZE=20M \
+    PHP_POST_MAX_SIZE=210M \
+    PHP_MAX_FILE_UPLOADS=10
+RUN printf 'upload_max_filesize = ${PHP_UPLOAD_MAX_FILESIZE}\npost_max_size = ${PHP_POST_MAX_SIZE}\nmax_file_uploads = ${PHP_MAX_FILE_UPLOADS}\n' > $PHP_INI_DIR/conf.d/99-uploads.ini
+
 COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
 ENV COMPOSER_ALLOW_SUPERUSER=1
 

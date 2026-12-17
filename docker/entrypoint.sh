@@ -1,6 +1,15 @@
 #!/bin/sh
 set -e
 
+# Derive PHP and Caddy upload limits from .env (with safe defaults)
+MAX_PHOTO_MB="${MAX_PHOTO_SIZE_MB:-20}"
+MAX_PHOTOS="${MAX_PHOTOS_PER_MEASUREMENT:-10}"
+TOTAL_UPLOAD_MB=$((MAX_PHOTO_MB * MAX_PHOTOS + 10))
+export PHP_UPLOAD_MAX_FILESIZE="${MAX_PHOTO_MB}M"
+export PHP_POST_MAX_SIZE="${TOTAL_UPLOAD_MB}M"
+export PHP_MAX_FILE_UPLOADS="${MAX_PHOTOS}"
+export CADDY_MAX_REQUEST_SIZE="${TOTAL_UPLOAD_MB}MB"
+
 if [ "$APP_ENV" = "production" ]; then
     echo "Caching configuration for production..."
     php artisan config:cache

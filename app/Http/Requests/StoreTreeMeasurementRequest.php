@@ -29,6 +29,9 @@ class StoreTreeMeasurementRequest extends FormRequest
      */
     public function rules(): array
     {
+        $maxPhotoSizeKb = (int) config('treescope.uploads.max_photo_size_mb', 20) * 1024;
+        $maxPhotos = (int) config('treescope.uploads.max_photos_per_measurement', 10);
+
         return [
             'tree_id' => ['required', 'exists:trees,id'],
             'user_id' => ['required', 'exists:users,id'],
@@ -36,8 +39,8 @@ class StoreTreeMeasurementRequest extends FormRequest
             'height' => ['required', 'numeric', 'min:0.01', 'max:999.99'],
             'inclination' => ['required', 'integer', 'min:0', 'max:90'],
             'note' => ['nullable', 'string', 'max:1000'],
-            'photos' => ['required', 'array', 'between:2,10'],
-            'photos.*.file' => ['required', 'file', 'image', 'max:10240'], // 10MB max
+            'photos' => ['required', 'array', "between:2,{$maxPhotos}"],
+            'photos.*.file' => ['required', 'file', 'image', "max:{$maxPhotoSizeKb}"],
             'photos.*.note' => ['nullable', 'string', 'max:500'],
         ];
     }

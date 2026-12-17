@@ -28,6 +28,8 @@ class TreeMeasurementController extends Controller
     {
         return Inertia::render('trees/measurements/create', [
             'tree' => $tree->load('treeSpecies'),
+            'maxPhotoSizeMb' => config('treescope.uploads.max_photo_size_mb', 20),
+            'maxPhotos' => config('treescope.uploads.max_photos_per_measurement', 10),
         ]);
     }
 

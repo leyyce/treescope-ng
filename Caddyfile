@@ -17,6 +17,11 @@
     # SECURITY: Enforce HSTS natively at the server edge!
     header Strict-Transport-Security "max-age=31536000; includeSubDomains; preload"
 
+    # Allow up to MAX_PHOTOS_PER_MEASUREMENT x MAX_PHOTO_SIZE_MB (+ multipart overhead)
+    request_body {
+        max_size {$CADDY_MAX_REQUEST_SIZE:210MB}
+    }
+
     # Serve static assets (like Vite build files) directly without hitting PHP
     file_server
 
