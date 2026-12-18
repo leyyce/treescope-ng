@@ -36,6 +36,11 @@ services:
       - caddy_data:/data
       - caddy_config:/config
       - treescope_pub:/app/storage/app/public
+    networks:
+      default: {}
+      winnow-net:
+        aliases:
+          - treescope-app
 
   # --- The Queue Worker ---
   worker:
@@ -43,6 +48,9 @@ services:
     command: php artisan queue:work --tries=3
     volumes:
       - ./storage/app/public:/app/storage/app/public
+    networks:
+      - default
+      - winnow-net
     healthcheck:
       test: ["NONE"]
       disable: true
@@ -101,3 +109,7 @@ volumes:
   redis_data: {}
   caddy_data: {}
   caddy_config: {}
+
+networks:
+  winnow-net:
+    external: true

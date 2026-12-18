@@ -2,26 +2,36 @@
 
 namespace App\Models;
 
+use App\Enums\ValidationStatus;
+use Database\Factories\TreeMeasurementFactory;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Carbon;
 
 /**
  * @property string $id
  * @property string $tree_id
  * @property string $user_id
- * @property numeric $height
+ * @property float $height
  * @property int $inclination
  * @property int $trunk_diameter
  * @property string|null $note
- * @property \Illuminate\Support\Carbon|null $created_at
- * @property \Illuminate\Support\Carbon|null $updated_at
- * @property-read \App\Models\Tree $tree
- * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\TreePhoto> $treePhotos
+ * @property bool $step_length_measured
+ * @property string|null $winnow_submission_id
+ * @property ValidationStatus $validation_status
+ * @property float|null $confidence_score
+ * @property Carbon|null $winnow_status_updated_at
+ * @property Carbon|null $created_at
+ * @property Carbon|null $updated_at
+ * @property-read Tree $tree
+ * @property-read Collection<int, TreePhoto> $treePhotos
  * @property-read int|null $tree_photos_count
- * @property-read \App\Models\User $user
+ * @property-read User $user
+ *
  * @method static \Database\Factories\TreeMeasurementFactory factory($count = null, $state = [])
  * @method static \Illuminate\Database\Eloquent\Builder<static>|TreeMeasurement newModelQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|TreeMeasurement newQuery()
@@ -35,12 +45,18 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @method static \Illuminate\Database\Eloquent\Builder<static>|TreeMeasurement whereTrunkDiameter($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|TreeMeasurement whereUpdatedAt($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|TreeMeasurement whereUserId($value)
+ *
  * @mixin \Eloquent
  */
 class TreeMeasurement extends Model
 {
-    /** @use HasFactory<\Database\Factories\TreeMeasurementFactory> */
+    /** @use HasFactory<TreeMeasurementFactory> */
     use HasFactory, HasUuids;
+
+    protected $attributes = [
+        'step_length_measured' => false,
+        'validation_status' => ValidationStatus::Unsubmitted->value,
+    ];
 
     protected $fillable = [
         'tree_id',
@@ -48,8 +64,31 @@ class TreeMeasurement extends Model
         'height',
         'inclination',
         'trunk_diameter',
-        'note'
+        'note',
+        'step_length_measured',
+        'winnow_submission_id',
+        'validation_status',
+        'confidence_score',
+        'winnow_status_updated_at',
     ];
+
+    /**
+     * Get the attributes that should be cast.
+     *
+     * @return array<string, string>
+     */
+    protected function casts(): array
+    {
+        return [
+            'height' => 'float',
+            'inclination' => 'integer',
+            'trunk_diameter' => 'integer',
+            'step_length_measured' => 'boolean',
+            'validation_status' => ValidationStatus::class,
+            'confidence_score' => 'float',
+            'winnow_status_updated_at' => 'datetime',
+        ];
+    }
 
     public function tree(): BelongsTo
     {

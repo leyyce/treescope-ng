@@ -5,14 +5,19 @@ namespace App\Models;
 use App\Notifications\QueuedPasswordReset;
 use App\Notifications\QueuedVerifyEmail;
 use App\Traits\HasRolesWithTimestampUpdate;
-use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Clickbar\Magellan\Data\Geometries\Point;
+use Database\Factories\UserFactory;
+use Illuminate\Contracts\Auth\MustVerifyEmail;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
+use Illuminate\Notifications\DatabaseNotification;
+use Illuminate\Notifications\DatabaseNotificationCollection;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Carbon;
 
 /**
  * @property string $id
@@ -20,31 +25,33 @@ use Illuminate\Notifications\Notifiable;
  * @property string|null $first_name
  * @property string|null $last_name
  * @property string $email
- * @property \Illuminate\Support\Carbon|null $email_verified_at
+ * @property Carbon|null $email_verified_at
  * @property string $password
  * @property string $trust_level_id
+ * @property int $trust_level
  * @property Point|null $home_location
  * @property int $step_length
  * @property int $xp
  * @property string|null $remember_token
  * @property string|null $last_activity
- * @property \Illuminate\Support\Carbon|null $created_at
- * @property \Illuminate\Support\Carbon|null $updated_at
- * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\UserActivity> $activities
+ * @property Carbon|null $created_at
+ * @property Carbon|null $updated_at
+ * @property-read Collection<int, UserActivity> $activities
  * @property-read int|null $activities_count
- * @property-read \Illuminate\Notifications\DatabaseNotificationCollection<int, \Illuminate\Notifications\DatabaseNotification> $notifications
+ * @property-read DatabaseNotificationCollection<int, DatabaseNotification> $notifications
  * @property-read int|null $notifications_count
- * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\Permission> $permissions
+ * @property-read Collection<int, Permission> $permissions
  * @property-read int|null $permissions_count
- * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\Role> $roles
+ * @property-read Collection<int, Role> $roles
  * @property-read int|null $roles_count
- * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\TreeMeasurement> $treeMeasurements
+ * @property-read Collection<int, TreeMeasurement> $treeMeasurements
  * @property-read int|null $tree_measurements_count
- * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\TreePhoto> $treePhotos
+ * @property-read Collection<int, TreePhoto> $treePhotos
  * @property-read int|null $tree_photos_count
- * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\Tree> $trees
+ * @property-read Collection<int, Tree> $trees
  * @property-read int|null $trees_count
- * @property-read \App\Models\TrustLevel $trustLevel
+ * @property-read TrustLevel $trustLevel
+ *
  * @method static \Database\Factories\UserFactory factory($count = null, $state = [])
  * @method static \Illuminate\Database\Eloquent\Builder<static>|User newModelQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|User newQuery()
@@ -68,12 +75,17 @@ use Illuminate\Notifications\Notifiable;
  * @method static \Illuminate\Database\Eloquent\Builder<static>|User whereXp($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|User withoutPermission($permissions)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|User withoutRole($roles, $guard = null)
+ *
  * @mixin \Eloquent
  */
 class User extends Authenticatable implements MustVerifyEmail
 {
-    /** @use HasFactory<\Database\Factories\UserFactory> */
+    /** @use HasFactory<UserFactory> */
     use HasFactory, HasRolesWithTimestampUpdate, HasUuids, Notifiable;
+
+    protected $attributes = [
+        'trust_level' => 0,
+    ];
 
     /**
      * The attributes that are mass assignable.
@@ -112,12 +124,39 @@ class User extends Authenticatable implements MustVerifyEmail
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
             'home_location' => Point::class,
+            'trust_level' => 'integer',
         ];
     }
 
     public function trustLevel(): BelongsTo
     {
         return $this->belongsTo(TrustLevel::class);
+    }
+
+    /**
+     * Resolve the TrustLevel display model matching the user's current numeric trust_level.
+     */
+    public function resolveTrustLevelForScore(): ?TrustLevel
+    {
+        return TrustLevel::forScore($this->trust_level);
+    }
+
+    /**
+     * Synchronize trust_level_id with the display tier matching the current numeric trust_level.
+     *
+     * Returns true if a matching TrustLevel record was found and assigned.
+     */
+    public function syncTrustLevelFromScore(): bool
+    {
+        $trustLevelId = TrustLevel::idForScore($this->trust_level);
+
+        if ($trustLevelId === null) {
+            return false;
+        }
+
+        $this->trust_level_id = $trustLevelId;
+
+        return true;
     }
 
     public function trees(): HasMany
@@ -147,6 +186,6 @@ class User extends Authenticatable implements MustVerifyEmail
 
     public function sendEmailVerificationNotification(): void
     {
-        $this->notify(new QueuedVerifyEmail());
+        $this->notify(new QueuedVerifyEmail);
     }
 }

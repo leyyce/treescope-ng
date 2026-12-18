@@ -37,6 +37,11 @@ services:
       - ./:/app
       - caddy_data_local:/data
       - caddy_config_local:/config
+    networks:
+      default: {}
+      winnow-net:
+        aliases:
+          - treescope-app
 
   # --- Vite Dev Server (For CSS/React Hot-Reloading) ---
   vite:
@@ -57,6 +62,9 @@ services:
   worker:
     <<: *laravel-service
     command: php artisan queue:work
+    networks:
+      - default
+      - winnow-net
     healthcheck:
       test: [ "NONE" ]
       disable: true
@@ -110,3 +118,7 @@ volumes:
   pg_data_local: {}
   caddy_data_local: {}
   caddy_config_local: {}
+
+networks:
+  winnow-net:
+    external: true

@@ -42,3 +42,5 @@ yarn-error.log
 frankenphp
 # Do not track the generated worker (will be generated during Docker build)
 frankenphp-worker.php
+
+/docs

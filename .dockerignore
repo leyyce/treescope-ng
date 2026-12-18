@@ -31,3 +31,5 @@ redis_data/
 
 # --- Local FrankenPHP Binary (If downloaded accidentally) ---
 frankenphp
+
+/docs

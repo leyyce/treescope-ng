@@ -28,3 +28,17 @@
     # Send everything else to Laravel
     php_server
 }
+
+# Internal-only HTTP listener for Docker-internal Winnow webhook delivery.
+# Port 8081 is NOT mapped to any host port and never redirects to HTTPS.
+http://:8081 {
+    root * /app/public
+
+    handle /api/webhooks/winnow {
+        php_server
+    }
+
+    handle {
+        respond 404
+    }
+}
