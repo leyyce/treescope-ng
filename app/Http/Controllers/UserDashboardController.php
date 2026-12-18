@@ -38,7 +38,7 @@ class UserDashboardController extends Controller
                 'peer_review_min' => TrustLevel::PARTIALLY_TRUSTED_MIN_SCORE,
                 'trusted_min' => TrustLevel::TRUSTED_MIN_SCORE,
                 'winnow_role' => $mappedRole->value,
-                'is_admin_override_only' => $mappedRole->value === 'guest' && $user->hasAnyRole(['Admin', 'Super Admin']),
+                'is_admin_override_only' => $mappedRole->value === 'guest' && $user->can('override measurement'),
             ],
             'stats' => [
                 'trees_created' => $user->trees()->count(),

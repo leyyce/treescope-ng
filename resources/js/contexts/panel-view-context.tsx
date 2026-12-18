@@ -46,6 +46,7 @@ export const panelViews: PanelView[] = [
                 title: 'Review Queue',
                 href: '/reviews',
                 icon: ClipboardCheck,
+                requiredPermissions: 'validate measurement',
             },
         ],
         footerNavItems: [
@@ -77,6 +78,7 @@ export const panelViews: PanelView[] = [
                 title: 'Review Queue',
                 href: '/reviews',
                 icon: ClipboardCheck,
+                requiredPermissions: 'validate measurement',
             },
             {
                 title: 'QA Tree Map',

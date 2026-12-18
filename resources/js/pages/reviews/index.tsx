@@ -4,6 +4,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Textarea } from '@/components/ui/textarea';
+import { usePanelView } from '@/contexts/panel-view-context';
 import AppLayout from '@/layouts/app-layout';
 import type { BreadcrumbItem, Paginator, ReviewerContext, ReviewTask } from '@/types';
 import { Head, Link, router } from '@inertiajs/react';
@@ -46,7 +47,7 @@ function formatTierLabel(tier: string): string {
         .join(' ');
 }
 
-function ReviewTaskCard({ task, canAccessQaView = false }: { task: ReviewTask; canAccessQaView?: boolean }) {
+function ReviewTaskCard({ task, openInQaView = false }: { task: ReviewTask; openInQaView?: boolean }) {
     const [photoIndex, setPhotoIndex] = useState(0);
     const [note, setNote] = useState(task.current_user_vote?.note ?? '');
     const [submittingVote, setSubmittingVote] = useState<'approve' | 'reject' | null>(null);
@@ -163,7 +164,7 @@ function ReviewTaskCard({ task, canAccessQaView = false }: { task: ReviewTask; c
                         Distance: {measurement.step_length_measured ? 'Physically measured' : 'Estimated'}
                     </span>
                     <Link
-                        href={canAccessQaView ? `/trees/${task.entity_id}?view=qa` : `/trees/${task.entity_id}`}
+                        href={openInQaView ? `/trees/${task.entity_id}?view=qa` : `/trees/${task.entity_id}`}
                         className="inline-flex items-center gap-1 font-medium text-primary hover:underline"
                     >
                         View Tree
@@ -251,6 +252,9 @@ function ReviewTaskCard({ task, canAccessQaView = false }: { task: ReviewTask; c
 }
 
 export default function ReviewQueue({ tasks, availableTiers, selectedTier, reviewerContext, serviceUnavailable }: ReviewQueueProps) {
+    const { currentView } = usePanelView();
+    const openTreesInQaView = (reviewerContext.can_access_qa_view ?? false) && currentView.id !== 'user';
+
     const handleTierChange = (tier: string | null) => {
         const params: Record<string, string | number> = {
             per_page: tasks.per_page,
@@ -374,6 +378,12 @@ export default function ReviewQueue({ tasks, availableTiers, selectedTier, revie
                                     want to participate in regular community voting, assign the <strong>Expert</strong> or{' '}
                                     <strong>User</strong> role to your account.
                                 </p>
+                            ) : reviewerContext.can_validate_measurements === false ? (
+                                <p>
+                                    Your current role does not include the <strong>validate measurement</strong> permission required to
+                                    cast community or expert review votes. Contact an administrator if you should be granted review
+                                    permissions.
+                                </p>
                             ) : reviewerContext.winnow_role === 'guest' ? (
                                 <p>
                                     Your current role does not participate in community voting. Contact an administrator if you should be
@@ -428,7 +438,7 @@ export default function ReviewQueue({ tasks, availableTiers, selectedTier, revie
                                 <ReviewTaskCard
                                     key={task.submission_id}
                                     task={task}
-                                    canAccessQaView={reviewerContext.can_access_qa_view ?? false}
+                                    openInQaView={openTreesInQaView}
                                 />
                             ))}
                         </div>

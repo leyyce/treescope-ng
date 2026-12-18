@@ -63,7 +63,7 @@ class TreeController extends Controller
     public function map(Request $request): Response
     {
         $user = $request->user();
-        $canAccessQaView = $user?->hasAnyRole(['Expert', 'Admin', 'Super Admin']) ?? false;
+        $canAccessQaView = $user !== null && $user->canAny(['access expert panel', 'access admin panel', 'override measurement']);
         $isQaMode = $canAccessQaView && $request->query('mode') === 'qa';
 
         return $this->renderMap($request, isQaMode: $isQaMode);
@@ -123,17 +123,24 @@ class TreeController extends Controller
 
         $perPage = min(100, max(1, (int) $request->query('per_page', 12)));
         $currentUser = $request->user();
-        $canAccessQaView = $currentUser?->hasAnyRole(['Expert', 'Admin', 'Super Admin']) ?? false;
+        $canAccessQaView = $currentUser !== null
+            && $currentUser->canAny(['access expert panel', 'access admin panel', 'override measurement']);
         $allowedStatuses = array_map(static fn (ValidationStatus $s): string => $s->value, ValidationStatus::cases());
         $requestedStatus = (string) $request->query('status', 'all');
         $statusFilter = in_array($requestedStatus, $allowedStatuses, true) ? $requestedStatus : 'all';
 
-        // QA view is enabled explicitly via `?view=qa` (or when filtering by a specific status) for Experts/Admins.
+        $allowedCitizenFilters = ['all', 'approved', 'pending_review', 'mine'];
+        $requestedCitizenFilter = (string) $request->query('filter', 'all');
+        $citizenFilter = in_array($requestedCitizenFilter, $allowedCitizenFilters, true) ? $requestedCitizenFilter : 'all';
+
+        // QA view is enabled explicitly via `?view=qa` (or when filtering by a specific status) for authorized QA users.
         // Without `?view=qa`, even Experts browsing from the User Panel see the clean Citizen perspective (with a 1-click toggle).
         $isQaView = $canAccessQaView && ($request->query('view') === 'qa' || $statusFilter !== 'all');
 
         $mappedRole = $currentUser !== null ? $roleMapper->map($currentUser) : WinnowRole::Guest;
-        $canQueryWinnowTasks = $currentUser !== null && $mappedRole !== WinnowRole::Guest;
+        $canQueryWinnowTasks = $currentUser !== null
+            && $mappedRole !== WinnowRole::Guest
+            && $currentUser->can('validate measurement');
 
         /** @var array<string, TaskItem> $eligibleTasksByMeasurementId */
         $eligibleTasksByMeasurementId = [];
@@ -169,6 +176,7 @@ class TreeController extends Controller
         } else {
             $eligibleMeasurementIds = array_keys($eligibleTasksByMeasurementId);
 
+            // Always enforce Citizen visibility boundary first so URL filters cannot leak unauthorized records
             $measurementsQuery->where(function (Builder $query) use ($currentUser, $eligibleMeasurementIds): void {
                 $query->where('validation_status', ValidationStatus::Approved->value);
 
@@ -180,6 +188,14 @@ class TreeController extends Controller
                     $query->orWhereIn('id', $eligibleMeasurementIds);
                 }
             });
+
+            if ($citizenFilter === 'approved') {
+                $measurementsQuery->where('validation_status', ValidationStatus::Approved->value);
+            } elseif ($citizenFilter === 'pending_review') {
+                $measurementsQuery->where('validation_status', ValidationStatus::PendingReview->value);
+            } elseif ($citizenFilter === 'mine' && $currentUser !== null) {
+                $measurementsQuery->where('user_id', $currentUser->id);
+            }
         }
 
         $measurements = $measurementsQuery
@@ -230,6 +246,7 @@ class TreeController extends Controller
             'isQaView' => $isQaView,
             'canAccessQaView' => $canAccessQaView,
             'statusFilter' => $statusFilter,
+            'citizenFilter' => $citizenFilter,
         ]);
     }
 

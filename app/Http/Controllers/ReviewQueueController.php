@@ -33,8 +33,9 @@ class ReviewQueueController extends Controller
         $mappedRole = $roleMapper->map($user);
         $trustLevel = max(0, (int) $user->trust_level);
         $spatieRoles = $user->getRoleNames()->values()->all();
-        $isAdminOverrideOnly = $mappedRole === WinnowRole::Guest && $user->hasAnyRole(['Admin', 'Super Admin']);
-        $canAccessQaView = $user->hasAnyRole(['Expert', 'Admin', 'Super Admin']);
+        $isAdminOverrideOnly = $mappedRole === WinnowRole::Guest && $user->can('override measurement');
+        $canAccessQaView = $user->canAny(['access expert panel', 'access admin panel', 'override measurement']);
+        $canValidateMeasurements = $user->can('validate measurement');
 
         $displayRole = match (true) {
             $user->hasRole('Super Admin') && $mappedRole === WinnowRole::Guest => 'Super Admin',
@@ -52,8 +53,32 @@ class ReviewQueueController extends Controller
             'display_role' => $displayRole,
             'is_admin_override_only' => $isAdminOverrideOnly,
             'can_access_qa_view' => $canAccessQaView,
+            'can_validate_measurements' => $canValidateMeasurements,
             'peer_review_min_trust' => TrustLevel::PARTIALLY_TRUSTED_MIN_SCORE,
         ];
+
+        // Layer 1 RBAC gate: accounts without `validate measurement` cannot cast regular votes,
+        // so return a clean empty paginator without querying Winnow unnecessarily.
+        if (! $canValidateMeasurements) {
+            $emptyPaginator = new LengthAwarePaginator(
+                items: [],
+                total: 0,
+                perPage: $perPage,
+                currentPage: $page,
+                options: [
+                    'path' => $request->url(),
+                    'query' => $request->query(),
+                ],
+            );
+
+            return Inertia::render('reviews/index', [
+                'tasks' => $emptyPaginator,
+                'availableTiers' => [],
+                'selectedTier' => $selectedTier,
+                'reviewerContext' => $reviewerContext,
+                'serviceUnavailable' => false,
+            ]);
+        }
 
         try {
             $taskList = $winnowClient->getAvailableTasks(

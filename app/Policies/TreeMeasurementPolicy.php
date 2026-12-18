@@ -75,11 +75,11 @@ class TreeMeasurementPolicy
     }
 
     /**
-     * Determine whether an Admin or Super Admin can force a terminal state via Winnow override.
+     * Determine whether an authorized administrator/moderator (`override measurement`) can force a terminal state via Winnow override.
      */
     public function override(User $user, TreeMeasurement $treeMeasurement): bool
     {
-        return $user->hasAnyRole(['Admin', 'Super Admin'])
+        return $user->can('override measurement')
             && $treeMeasurement->winnow_submission_id !== null
             && $treeMeasurement->validation_status !== ValidationStatus::Unsubmitted;
     }

@@ -27,6 +27,7 @@ import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
 import { ValidationStatusBadge } from '@/components/validation-status-badge';
+import { usePanelView } from '@/contexts/panel-view-context';
 import { usePermissions } from '@/hooks/use-permissions';
 import AppLayout from '@/layouts/app-layout';
 import type {
@@ -62,6 +63,7 @@ interface ShowTreeProps {
     isQaView?: boolean;
     canAccessQaView?: boolean;
     statusFilter?: string;
+    citizenFilter?: string;
 }
 
 interface MeasurementCardProps {
@@ -657,20 +659,33 @@ const STATUS_FILTERS = [
     { value: 'unsubmitted', label: 'Unsubmitted' },
 ] as const;
 
+const CITIZEN_FILTERS = [
+    { value: 'all', label: 'All Visible' },
+    { value: 'approved', label: 'Approved' },
+    { value: 'pending_review', label: 'Pending Review' },
+    { value: 'mine', label: 'My Submissions' },
+] as const;
+
 export default function ShowTree({
     tree,
     measurements,
     isQaView = false,
     canAccessQaView = false,
     statusFilter = 'all',
+    citizenFilter = 'all',
 }: ShowTreeProps) {
     const { hasPermissions } = usePermissions();
+    const { currentView } = usePanelView();
+
+    const mapBreadcrumb =
+        currentView.id === 'expert'
+            ? { title: 'QA Tree Map', href: '/expert/tree-map' }
+            : currentView.id === 'admin'
+              ? { title: 'QA Tree Map', href: '/tree-map?mode=qa' }
+              : { title: 'Tree Map', href: '/tree-map' };
 
     const breadcrumbs: BreadcrumbItem[] = [
-        {
-            title: isQaView ? 'QA Tree Map' : 'Tree Map',
-            href: isQaView ? '/expert/tree-map' : '/tree-map',
-        },
+        mapBreadcrumb,
         {
             title: 'Tree Details',
             href: isQaView ? `/trees/${tree.id}?view=qa` : `/trees/${tree.id}`,
@@ -685,11 +700,19 @@ export default function ShowTree({
         );
     };
 
+    const handleCitizenFilterChange = (filter: string) => {
+        router.get(
+            `/trees/${tree.id}`,
+            filter === 'all' ? {} : { filter },
+            { preserveScroll: true, preserveState: true, only: ['measurements', 'citizenFilter', 'isQaView'] },
+        );
+    };
+
     const handleViewModeToggle = (targetQaView: boolean) => {
         router.get(
             `/trees/${tree.id}`,
             targetQaView ? { view: 'qa' } : {},
-            { preserveScroll: true, preserveState: true, only: ['measurements', 'statusFilter', 'isQaView'] },
+            { preserveScroll: true, preserveState: true, only: ['measurements', 'statusFilter', 'citizenFilter', 'isQaView'] },
         );
     };
 
@@ -789,7 +812,7 @@ export default function ShowTree({
                                                 {isQaView ? 'Switch to Citizen View' : 'Switch to QA View'}
                                             </Button>
                                         )}
-                                        {isQaView && (
+                                        {isQaView ? (
                                             <div className="flex flex-wrap gap-1.5">
                                                 {STATUS_FILTERS.map((filter) => (
                                                     <Button
@@ -799,6 +822,21 @@ export default function ShowTree({
                                                         variant={statusFilter === filter.value ? 'default' : 'outline'}
                                                         className="h-7 px-2.5 text-xs"
                                                         onClick={() => handleStatusFilterChange(filter.value)}
+                                                    >
+                                                        {filter.label}
+                                                    </Button>
+                                                ))}
+                                            </div>
+                                        ) : (
+                                            <div className="flex flex-wrap gap-1.5">
+                                                {CITIZEN_FILTERS.map((filter) => (
+                                                    <Button
+                                                        key={filter.value}
+                                                        type="button"
+                                                        size="sm"
+                                                        variant={citizenFilter === filter.value ? 'default' : 'outline'}
+                                                        className="h-7 px-2.5 text-xs"
+                                                        onClick={() => handleCitizenFilterChange(filter.value)}
                                                     >
                                                         {filter.label}
                                                     </Button>

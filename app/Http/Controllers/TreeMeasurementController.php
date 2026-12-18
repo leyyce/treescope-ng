@@ -244,7 +244,11 @@ class TreeMeasurementController extends Controller
         $user = $request->user();
         $validated = $request->validated();
         $decision = OverrideDecision::from($validated['vote']);
-        $auditRole = $user->hasRole('Super Admin') ? 'super_admin' : 'admin';
+        $auditRole = match (true) {
+            $user->hasRole('Super Admin') => 'super_admin',
+            $user->hasRole('Admin') => 'admin',
+            default => strtolower((string) ($user->getRoleNames()->first() ?? 'override_moderator')),
+        };
 
         try {
             $result = $winnowClient->overrideSubmission(
@@ -311,8 +315,9 @@ class TreeMeasurementController extends Controller
         WinnowClient $winnowClient,
     ): JsonResponse {
         $user = $request->user();
+        $canAccessQaView = $user !== null && $user->canAny(['access expert panel', 'access admin panel', 'override measurement']);
         $canViewAudit = $user !== null
-            && ($user->hasAnyRole(['Expert', 'Admin', 'Super Admin']) || $treeMeasurement->user_id === $user->id);
+            && ($canAccessQaView || $treeMeasurement->user_id === $user->id);
 
         if (! $canViewAudit) {
             abort(403, 'You are not authorized to inspect this measurement audit trail.');

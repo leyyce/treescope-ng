@@ -3,6 +3,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { ValidationStatusBadge } from '@/components/validation-status-badge';
+import { usePermissions } from '@/hooks/use-permissions';
 import AppLayout from '@/layouts/app-layout';
 import type { BreadcrumbItem, TreeMeasurement } from '@/types';
 import { Head, Link } from '@inertiajs/react';
@@ -29,6 +30,9 @@ const breadcrumbs: BreadcrumbItem[] = [
 ];
 
 export default function Dashboard({ stats, pendingMeasurements }: ExpertDashboardProps) {
+    const { hasPermissions } = usePermissions();
+    const canValidateMeasurements = hasPermissions('validate measurement');
+
     return (
         <AppLayout breadcrumbs={breadcrumbs}>
             <Head title="Expert Dashboard" />
@@ -47,12 +51,14 @@ export default function Dashboard({ stats, pendingMeasurements }: ExpertDashboar
                                 QA Tree Map
                             </Link>
                         </Button>
-                        <Button asChild size="sm">
-                            <Link href="/reviews">
-                                <ClipboardCheck className="mr-1.5 h-4 w-4" />
-                                Open Review Queue
-                            </Link>
-                        </Button>
+                        {canValidateMeasurements && (
+                            <Button asChild size="sm">
+                                <Link href="/reviews">
+                                    <ClipboardCheck className="mr-1.5 h-4 w-4" />
+                                    Open Review Queue
+                                </Link>
+                            </Button>
+                        )}
                     </div>
                 </div>
 
@@ -68,12 +74,14 @@ export default function Dashboard({ stats, pendingMeasurements }: ExpertDashboar
                             <p className="text-xs text-muted-foreground">
                                 Pending submissions across community &amp; expert review tiers.
                             </p>
-                            <Button asChild size="sm" variant="outline" className="w-full justify-between">
-                                <Link href="/reviews">
-                                    <span>Start Reviewing</span>
-                                    <ArrowRight className="h-3.5 w-3.5" />
-                                </Link>
-                            </Button>
+                            {canValidateMeasurements && (
+                                <Button asChild size="sm" variant="outline" className="w-full justify-between">
+                                    <Link href="/reviews">
+                                        <span>Start Reviewing</span>
+                                        <ArrowRight className="h-3.5 w-3.5" />
+                                    </Link>
+                                </Button>
+                            )}
                         </CardContent>
                     </Card>
 
@@ -139,9 +147,11 @@ export default function Dashboard({ stats, pendingMeasurements }: ExpertDashboar
                                 Pending submissions prioritized by confidence score for quick inspection.
                             </CardDescription>
                         </div>
-                        <Button asChild variant="outline" size="sm">
-                            <Link href="/reviews">Review All</Link>
-                        </Button>
+                        {canValidateMeasurements && (
+                            <Button asChild variant="outline" size="sm">
+                                <Link href="/reviews">Review All</Link>
+                            </Button>
+                        )}
                     </CardHeader>
                     <CardContent>
                         {pendingMeasurements.length === 0 ? (

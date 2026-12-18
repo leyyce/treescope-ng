@@ -453,3 +453,183 @@ test('review queue flags pure Super Admin as override-only instead of raw guest 
             ->where('reviewerContext.display_role', 'Super Admin')
         );
 });
+
+test('citizen view supports approved, pending_review, and mine filters without leaking unauthorized measurements', function () {
+    $viewer = User::factory()->create();
+    $viewer->forceFill(['trust_level' => 10])->save();
+    $viewer->syncRoles(['User']);
+
+    $other = User::factory()->create();
+    $other->syncRoles(['User']);
+
+    $species = TreeSpecies::factory()->create(['name' => 'Waldkiefer']);
+    $condition = TreeCondition::factory()->create();
+    $confidence = TreeLocationConfidence::factory()->create();
+    $tree = Tree::factory()->create([
+        'user_id' => $other->id,
+        'tree_species_id' => $species->id,
+        'tree_condition_id' => $condition->id,
+        'tree_location_confidence_id' => $confidence->id,
+    ]);
+
+    $otherApproved = TreeMeasurement::create([
+        'tree_id' => $tree->id, 'user_id' => $other->id,
+        'height' => 22.0, 'inclination' => 4, 'trunk_diameter' => 46,
+        'step_length_measured' => true, 'winnow_submission_id' => (string) Str::uuid(),
+        'validation_status' => ValidationStatus::Approved, 'confidence_score' => 84.0,
+    ]);
+
+    TreeMeasurement::create([
+        'tree_id' => $tree->id, 'user_id' => $other->id,
+        'height' => 19.0, 'inclination' => 8, 'trunk_diameter' => 38,
+        'step_length_measured' => false, 'winnow_submission_id' => (string) Str::uuid(),
+        'validation_status' => ValidationStatus::PendingReview, 'confidence_score' => 52.0,
+    ]);
+
+    $ownPending = TreeMeasurement::create([
+        'tree_id' => $tree->id, 'user_id' => $viewer->id,
+        'height' => 21.0, 'inclination' => 5, 'trunk_diameter' => 44,
+        'step_length_measured' => true, 'winnow_submission_id' => (string) Str::uuid(),
+        'validation_status' => ValidationStatus::PendingReview, 'confidence_score' => 60.0,
+    ]);
+
+    Http::fake([
+        'http://winnow-api:8000/api/v1/tasks/available*' => Http::response([
+            'tasks' => [], 'total' => 0, 'page' => 1, 'per_page' => 100, 'available_tiers' => [],
+        ], 200),
+    ]);
+
+    // Approved filter shows only approved
+    $this->actingAs($viewer)
+        ->get("/trees/{$tree->id}?filter=approved")
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('citizenFilter', 'approved')
+            ->has('measurements.data', 1)
+            ->where('measurements.data.0.id', $otherApproved->id)
+        );
+
+    // Pending filter shows only own pending (does NOT leak otherPending since viewer is not eligible in Winnow)
+    $this->actingAs($viewer)
+        ->get("/trees/{$tree->id}?filter=pending_review")
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('citizenFilter', 'pending_review')
+            ->has('measurements.data', 1)
+            ->where('measurements.data.0.id', $ownPending->id)
+        );
+
+    // Mine filter shows only viewer's own submissions
+    $this->actingAs($viewer)
+        ->get("/trees/{$tree->id}?filter=mine")
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('citizenFilter', 'mine')
+            ->has('measurements.data', 1)
+            ->where('measurements.data.0.id', $ownPending->id)
+        );
+});
+
+test('two-layer RBAC enforces validate measurement and override measurement permissions cleanly for custom roles', function () {
+    $qaAuditorRole = Role::create(['name' => 'QA Auditor', 'guard_name' => 'web']);
+    $qaAuditorRole->givePermissionTo(['access expert panel', 'view tree map', 'view validated tree', 'view unvalidated tree']);
+
+    $modLeadRole = Role::create(['name' => 'Moderation Lead', 'guard_name' => 'web']);
+    $modLeadRole->givePermissionTo(['override measurement', 'view tree map', 'view validated tree', 'view unvalidated tree']);
+
+    $qaAuditor = User::factory()->create();
+    $qaAuditor->syncRoles(['QA Auditor']);
+
+    $modLead = User::factory()->create();
+    $modLead->syncRoles(['Moderation Lead']);
+
+    $owner = User::factory()->create();
+    $owner->syncRoles(['User']);
+
+    $species = TreeSpecies::factory()->create(['name' => 'Gemeine Fichte']);
+    $condition = TreeCondition::factory()->create();
+    $confidence = TreeLocationConfidence::factory()->create();
+    $tree = Tree::factory()->create([
+        'user_id' => $owner->id,
+        'tree_species_id' => $species->id,
+        'tree_condition_id' => $condition->id,
+        'tree_location_confidence_id' => $confidence->id,
+    ]);
+
+    $submissionId = (string) Str::uuid();
+    $measurement = TreeMeasurement::create([
+        'tree_id' => $tree->id,
+        'user_id' => $owner->id,
+        'height' => 24.0,
+        'inclination' => 4,
+        'trunk_diameter' => 48,
+        'step_length_measured' => true,
+        'winnow_submission_id' => $submissionId,
+        'validation_status' => ValidationStatus::PendingReview,
+        'confidence_score' => 61.0,
+    ]);
+
+    Http::fake([
+        "http://winnow-api:8000/api/v1/submissions/{$submissionId}/override" => Http::response([
+            'submission_id' => $submissionId,
+            'project_slug' => 'tree-app',
+            'entity_type' => 'tree',
+            'entity_id' => $tree->id,
+            'measurement_id' => $measurement->id,
+            'ledger_entry_id' => (string) Str::uuid(),
+            'created_at' => '2026-12-18T20:00:00Z',
+            'status' => 'approved',
+            'supersedes' => null,
+            'supersede_reason' => 'admin_overwrite',
+            'trust_delta' => 5,
+            'confidence_score' => 61.0,
+            'breakdown' => [],
+            'required_validations' => [],
+            'thresholds' => ['auto_approve_min' => 80, 'manual_review_min' => 20],
+            'votes' => [],
+        ], 200),
+    ]);
+
+    // QA Auditor gets QA View & audit access, but NO voting and NO override
+    $this->actingAs($qaAuditor)
+        ->get("/trees/{$tree->id}?view=qa")
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('isQaView', true)
+            ->where('canAccessQaView', true)
+            ->where('measurements.data.0.can_view_audit', true)
+            ->where('measurements.data.0.can_override', false)
+            ->where('measurements.data.0.review_task', null)
+        );
+
+    $this->actingAs($qaAuditor)
+        ->get('/reviews')
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('reviewerContext.can_validate_measurements', false)
+            ->has('tasks.data', 0)
+        );
+
+    $this->actingAs($qaAuditor)
+        ->post("/reviews/{$submissionId}/votes", ['vote' => 'approve'])
+        ->assertForbidden();
+
+    $this->actingAs($qaAuditor)
+        ->patch("/trees/{$tree->id}/measurements/{$measurement->id}/override", ['vote' => 'approve'])
+        ->assertForbidden();
+
+    // Moderation Lead (custom role with `override measurement`, NOT named Admin) CAN access QA map & apply override
+    $this->actingAs($modLead)
+        ->get('/tree-map?mode=qa')
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page->where('isQaMode', true));
+
+    $this->actingAs($modLead)
+        ->patch("/trees/{$tree->id}/measurements/{$measurement->id}/override", [
+            'vote' => 'approve',
+            'note' => 'Verified by moderation lead',
+        ])
+        ->assertRedirect();
+
+    expect($measurement->fresh()->validation_status)->toBe(ValidationStatus::Approved);
+});

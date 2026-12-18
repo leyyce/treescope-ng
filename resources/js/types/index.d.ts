@@ -285,5 +285,6 @@ export interface ReviewerContext {
     display_role?: string;
     is_admin_override_only?: boolean;
     can_access_qa_view?: boolean;
+    can_validate_measurements?: boolean;
     peer_review_min_trust?: number;
 }

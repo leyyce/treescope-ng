@@ -3,6 +3,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { ValidationStatusBadge } from '@/components/validation-status-badge';
+import { usePermissions } from '@/hooks/use-permissions';
 import AppLayout from '@/layouts/app-layout';
 import type { BreadcrumbItem, TreeMeasurement } from '@/types';
 import { Head, Link } from '@inertiajs/react';
@@ -36,6 +37,8 @@ const breadcrumbs: BreadcrumbItem[] = [
 ];
 
 export default function Dashboard({ trust, stats, recentMeasurements }: UserDashboardProps) {
+    const { hasPermissions } = usePermissions();
+    const canValidateMeasurements = hasPermissions('validate measurement');
     const progressPercent = Math.min(100, Math.max(0, trust.score));
 
     return (
@@ -56,12 +59,14 @@ export default function Dashboard({ trust, stats, recentMeasurements }: UserDash
                                 Tree Map
                             </Link>
                         </Button>
-                        <Button asChild size="sm">
-                            <Link href="/reviews">
-                                <ClipboardCheck className="mr-1.5 h-4 w-4" />
-                                Review Queue
-                            </Link>
-                        </Button>
+                        {canValidateMeasurements && (
+                            <Button asChild size="sm">
+                                <Link href="/reviews">
+                                    <ClipboardCheck className="mr-1.5 h-4 w-4" />
+                                    Review Queue
+                                </Link>
+                            </Button>
+                        )}
                     </div>
                 </div>
 
@@ -161,12 +166,14 @@ export default function Dashboard({ trust, stats, recentMeasurements }: UserDash
                                         <ArrowRight className="h-3.5 w-3.5" />
                                     </Link>
                                 </Button>
-                                <Button asChild variant="secondary" size="sm" className="justify-between">
-                                    <Link href="/reviews">
-                                        <span>Check Eligible Review Tasks</span>
-                                        <ArrowRight className="h-3.5 w-3.5" />
-                                    </Link>
-                                </Button>
+                                {canValidateMeasurements && (
+                                    <Button asChild variant="secondary" size="sm" className="justify-between">
+                                        <Link href="/reviews">
+                                            <span>Check Eligible Review Tasks</span>
+                                            <ArrowRight className="h-3.5 w-3.5" />
+                                        </Link>
+                                    </Button>
+                                )}
                             </div>
                         </CardContent>
                     </Card>
