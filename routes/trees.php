@@ -12,4 +12,10 @@ Route::middleware(['auth', 'verified'])->prefix('trees')->name('trees.')->group(
     // Tree Measurements routes
     Route::get('/{tree}/measurements/create', [TreeMeasurementController::class, 'create'])->name('measurements.create')->middleware(['permission:create measurement']);
     Route::post('/{tree}/measurements', [TreeMeasurementController::class, 'store'])->name('measurements.store')->middleware(['permission:create measurement']);
+    Route::patch('/{tree}/measurements/{treeMeasurement}/withdraw', [TreeMeasurementController::class, 'withdraw'])
+        ->scopeBindings()
+        ->name('measurements.withdraw');
+    Route::patch('/{tree}/measurements/{treeMeasurement}/override', [TreeMeasurementController::class, 'override'])
+        ->scopeBindings()
+        ->name('measurements.override');
 });

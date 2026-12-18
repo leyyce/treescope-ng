@@ -2,9 +2,9 @@
 
 namespace App\Policies;
 
+use App\Enums\ValidationStatus;
 use App\Models\TreeMeasurement;
 use App\Models\User;
-use Illuminate\Auth\Access\Response;
 
 class TreeMeasurementPolicy
 {
@@ -62,5 +62,25 @@ class TreeMeasurementPolicy
     public function forceDelete(User $user, TreeMeasurement $treeMeasurement): bool
     {
         return false;
+    }
+
+    /**
+     * Determine whether the submitter can withdraw their own pending Winnow submission.
+     */
+    public function withdraw(User $user, TreeMeasurement $treeMeasurement): bool
+    {
+        return $treeMeasurement->user_id === $user->id
+            && $treeMeasurement->validation_status === ValidationStatus::PendingReview
+            && $treeMeasurement->winnow_submission_id !== null;
+    }
+
+    /**
+     * Determine whether an Admin or Super Admin can force a terminal state via Winnow override.
+     */
+    public function override(User $user, TreeMeasurement $treeMeasurement): bool
+    {
+        return $user->hasAnyRole(['Admin', 'Super Admin'])
+            && $treeMeasurement->winnow_submission_id !== null
+            && $treeMeasurement->validation_status !== ValidationStatus::Unsubmitted;
     }
 }

@@ -2,11 +2,12 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Tree;
 use App\Http\Requests\StoreTreeRequest;
 use App\Http\Requests\UpdateTreeRequest;
+use App\Models\Tree;
 use App\Models\TreeCondition;
 use App\Models\TreeLocationConfidence;
+use App\Models\TreeMeasurement;
 use App\Models\TreeSpecies;
 use Inertia\Inertia;
 
@@ -40,6 +41,7 @@ class TreeController extends Controller
         $validatedData = $request->validated();
         $validatedData['user_id'] = auth()->id();
         $tree = Tree::create($validatedData);
+
         return to_route('trees.show', $tree->id);
     }
 
@@ -59,11 +61,19 @@ class TreeController extends Controller
         // Paginate tree measurements
         // Get the 'per_page' query parameter, defaulting to 12 if not provided
         $perPage = request()->query('per_page', 12);
+        $currentUser = request()->user();
 
         $measurements = $tree->treeMeasurements()
-            ->with(['user:id,username', 'treePhotos'])
+            ->with(['user:id,username,trust_level', 'treePhotos'])
             ->orderBy('created_at', 'desc')
-            ->paginate($perPage);
+            ->paginate($perPage)
+            ->through(function (TreeMeasurement $measurement) use ($currentUser): array {
+                return [
+                    ...$measurement->toArray(),
+                    'can_withdraw' => $currentUser?->can('withdraw', $measurement) ?? false,
+                    'can_override' => $currentUser?->can('override', $measurement) ?? false,
+                ];
+            });
 
         return Inertia::render('trees/show', [
             'tree' => $tree,

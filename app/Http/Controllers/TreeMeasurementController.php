@@ -3,16 +3,23 @@
 namespace App\Http\Controllers;
 
 use App\Enums\ValidationStatus;
+use App\Http\Requests\OverrideTreeMeasurementRequest;
 use App\Http\Requests\StoreTreeMeasurementRequest;
 use App\Http\Requests\UpdateTreeMeasurementRequest;
 use App\Models\Tree;
 use App\Models\TreeMeasurement;
 use App\Models\TreePhoto;
+use App\Services\Winnow\Enums\OverrideDecision;
+use App\Services\Winnow\Exceptions\WinnowConflictException;
 use App\Services\Winnow\Exceptions\WinnowException;
+use App\Services\Winnow\Exceptions\WinnowNotFoundException;
 use App\Services\Winnow\Exceptions\WinnowUnavailableException;
 use App\Services\Winnow\Exceptions\WinnowValidationException;
 use App\Services\Winnow\MeasurementSubmissionService;
+use App\Services\Winnow\WinnowClient;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -167,6 +174,120 @@ class TreeMeasurementController extends Controller
     public function update(UpdateTreeMeasurementRequest $request, TreeMeasurement $treeMeasurement)
     {
         //
+    }
+
+    /**
+     * Withdraw the submitter's own pending measurement from Winnow.
+     */
+    public function withdraw(
+        Tree $tree,
+        TreeMeasurement $treeMeasurement,
+        WinnowClient $winnowClient,
+    ): RedirectResponse {
+        Gate::authorize('withdraw', $treeMeasurement);
+
+        try {
+            $result = $winnowClient->withdrawSubmission((string) $treeMeasurement->winnow_submission_id);
+        } catch (WinnowConflictException $exception) {
+            return redirect()->route('trees.show', $tree->id)
+                ->with('warning', 'This measurement has already been finalized and can no longer be withdrawn.');
+        } catch (WinnowNotFoundException $exception) {
+            return redirect()->route('trees.show', $tree->id)
+                ->with('warning', 'This submission was not found in the validation service.');
+        } catch (WinnowUnavailableException $exception) {
+            Log::warning('Winnow service unavailable during measurement withdrawal.', [
+                'measurement_id' => $treeMeasurement->id,
+                'submission_id' => $treeMeasurement->winnow_submission_id,
+                'status_code' => $exception->statusCode,
+                'error' => $exception->getMessage(),
+            ]);
+
+            return redirect()->route('trees.show', $tree->id)
+                ->with('warning', 'The validation service is temporarily unavailable. Please try withdrawing again later.');
+        } catch (WinnowException $exception) {
+            Log::error('Unexpected Winnow error during measurement withdrawal.', [
+                'measurement_id' => $treeMeasurement->id,
+                'submission_id' => $treeMeasurement->winnow_submission_id,
+                'status_code' => $exception->statusCode,
+                'problem_type' => $exception->problemTypeSlug(),
+                'error' => $exception->getMessage(),
+            ]);
+
+            return redirect()->route('trees.show', $tree->id)
+                ->with('error', 'Unable to withdraw this measurement right now.');
+        }
+
+        // Leave winnow_status_updated_at untouched so the asynchronous submission.withdrawn webhook applies cleanly.
+        $treeMeasurement->forceFill([
+            'validation_status' => $result->status,
+        ])->save();
+
+        return redirect()->route('trees.show', $tree->id)
+            ->with('success', 'Measurement withdrawn successfully.');
+    }
+
+    /**
+     * Force a measurement into a terminal state via Winnow admin override.
+     */
+    public function override(
+        OverrideTreeMeasurementRequest $request,
+        Tree $tree,
+        TreeMeasurement $treeMeasurement,
+        WinnowClient $winnowClient,
+    ): RedirectResponse {
+        $user = $request->user();
+        $validated = $request->validated();
+        $decision = OverrideDecision::from($validated['vote']);
+        $auditRole = $user->hasRole('Super Admin') ? 'super_admin' : 'admin';
+
+        try {
+            $result = $winnowClient->overrideSubmission(
+                submissionId: (string) $treeMeasurement->winnow_submission_id,
+                userId: $user->id,
+                vote: $decision,
+                userTrustLevel: max(0, (int) $user->trust_level),
+                userRole: $auditRole,
+                note: $validated['note'] ?? null,
+            );
+        } catch (WinnowNotFoundException $exception) {
+            return redirect()->route('trees.show', $tree->id)
+                ->with('warning', 'This submission was not found in the validation service.');
+        } catch (WinnowValidationException $exception) {
+            return redirect()->route('trees.show', $tree->id)
+                ->with('error', 'Validation error during admin override: '.$exception->getMessage());
+        } catch (WinnowUnavailableException $exception) {
+            Log::warning('Winnow service unavailable during admin override.', [
+                'measurement_id' => $treeMeasurement->id,
+                'submission_id' => $treeMeasurement->winnow_submission_id,
+                'admin_id' => $user->id,
+                'status_code' => $exception->statusCode,
+                'error' => $exception->getMessage(),
+            ]);
+
+            return redirect()->route('trees.show', $tree->id)
+                ->with('warning', 'The validation service is temporarily unavailable. Please try the override again later.');
+        } catch (WinnowException $exception) {
+            Log::error('Unexpected Winnow error during admin override.', [
+                'measurement_id' => $treeMeasurement->id,
+                'submission_id' => $treeMeasurement->winnow_submission_id,
+                'admin_id' => $user->id,
+                'status_code' => $exception->statusCode,
+                'problem_type' => $exception->problemTypeSlug(),
+                'error' => $exception->getMessage(),
+            ]);
+
+            return redirect()->route('trees.show', $tree->id)
+                ->with('error', 'Unable to complete the admin override right now.');
+        }
+
+        // Leave winnow_status_updated_at untouched so the asynchronous submission.admin_overridden webhook
+        // (carrying lineage trust_delta reversals) is applied cleanly.
+        $treeMeasurement->forceFill([
+            'validation_status' => $result->status,
+        ])->save();
+
+        return redirect()->route('trees.show', $tree->id)
+            ->with('success', "Admin override applied: measurement status set to {$result->status->value}.");
     }
 
     /**

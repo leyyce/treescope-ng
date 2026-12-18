@@ -1,14 +1,37 @@
 import { InertiaPaginator } from '@/components/inertia_paginator';
 import LocationDisplay from '@/components/location-display';
+import {
+    AlertDialog,
+    AlertDialogAction,
+    AlertDialogCancel,
+    AlertDialogContent,
+    AlertDialogDescription,
+    AlertDialogFooter,
+    AlertDialogHeader,
+    AlertDialogTitle,
+    AlertDialogTrigger,
+} from '@/components/ui/alert-dialog';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import {
+    Dialog,
+    DialogContent,
+    DialogDescription,
+    DialogFooter,
+    DialogHeader,
+    DialogTitle,
+    DialogTrigger,
+} from '@/components/ui/dialog';
+import { Label } from '@/components/ui/label';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Textarea } from '@/components/ui/textarea';
 import { ValidationStatusBadge } from '@/components/validation-status-badge';
 import AppLayout from '@/layouts/app-layout';
 import type { BreadcrumbItem, Paginator as PaginationType, Tree, TreeMeasurement, TreePhoto } from '@/types';
-import { Head, Link } from '@inertiajs/react';
+import { Head, Link, router } from '@inertiajs/react';
 import { Icon } from 'leaflet';
-import { Gauge } from 'lucide-react';
+import { Gauge, ShieldAlert, Undo2 } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import treeMarker from '../../../img/tree_marker.svg';
 
@@ -18,6 +41,7 @@ interface ShowTreeProps {
 }
 
 interface MeasurementCardProps {
+    treeId: string;
     measurement: TreeMeasurement;
 }
 
@@ -29,10 +53,46 @@ const treeIcon = new Icon({
     popupAnchor: [0, -40],
 });
 
-function MeasurementCard({ measurement }: MeasurementCardProps) {
+function MeasurementCard({ treeId, measurement }: MeasurementCardProps) {
     const [currentPhotoIndex, setCurrentPhotoIndex] = useState(0);
     const [isTransitioning, setIsTransitioning] = useState(false);
     const [photos, setPhotos] = useState<TreePhoto[]>([]);
+    const [withdrawing, setWithdrawing] = useState(false);
+    const [overrideOpen, setOverrideOpen] = useState(false);
+    const [overrideVote, setOverrideVote] = useState<'approve' | 'reject' | 'voided'>('approve');
+    const [overrideNote, setOverrideNote] = useState('');
+    const [overriding, setOverriding] = useState(false);
+
+    const handleWithdraw = () => {
+        setWithdrawing(true);
+        router.patch(
+            `/trees/${treeId}/measurements/${measurement.id}/withdraw`,
+            {},
+            {
+                preserveScroll: true,
+                onFinish: () => setWithdrawing(false),
+            },
+        );
+    };
+
+    const handleOverride = () => {
+        setOverriding(true);
+        router.patch(
+            `/trees/${treeId}/measurements/${measurement.id}/override`,
+            {
+                vote: overrideVote,
+                note: overrideNote.trim() !== '' ? overrideNote.trim() : null,
+            },
+            {
+                preserveScroll: true,
+                onSuccess: () => {
+                    setOverrideOpen(false);
+                    setOverrideNote('');
+                },
+                onFinish: () => setOverriding(false),
+            },
+        );
+    };
 
     useEffect(() => {
         // Filter out measurements without photos
@@ -159,6 +219,107 @@ function MeasurementCard({ measurement }: MeasurementCardProps) {
                     )}
                 </div>
             )}
+
+            {(measurement.can_withdraw || measurement.can_override) && (
+                <div className="mt-4 flex flex-wrap items-center justify-end gap-2 border-t pt-3">
+                    {measurement.can_withdraw && (
+                        <AlertDialog>
+                            <AlertDialogTrigger asChild>
+                                <Button type="button" variant="outline" size="sm" disabled={withdrawing}>
+                                    <Undo2 className="mr-1.5 h-3.5 w-3.5" />
+                                    {withdrawing ? 'Withdrawing...' : 'Withdraw'}
+                                </Button>
+                            </AlertDialogTrigger>
+                            <AlertDialogContent>
+                                <AlertDialogHeader>
+                                    <AlertDialogTitle>Withdraw pending measurement?</AlertDialogTitle>
+                                    <AlertDialogDescription>
+                                        This will withdraw your pending submission from the review queue and mark it as voided. This
+                                        action cannot be undone.
+                                    </AlertDialogDescription>
+                                </AlertDialogHeader>
+                                <AlertDialogFooter>
+                                    <AlertDialogCancel>Cancel</AlertDialogCancel>
+                                    <AlertDialogAction onClick={handleWithdraw} disabled={withdrawing}>
+                                        Confirm Withdraw
+                                    </AlertDialogAction>
+                                </AlertDialogFooter>
+                            </AlertDialogContent>
+                        </AlertDialog>
+                    )}
+
+                    {measurement.can_override && (
+                        <Dialog open={overrideOpen} onOpenChange={setOverrideOpen}>
+                            <DialogTrigger asChild>
+                                <Button type="button" variant="secondary" size="sm">
+                                    <ShieldAlert className="mr-1.5 h-3.5 w-3.5" />
+                                    Admin Override
+                                </Button>
+                            </DialogTrigger>
+                            <DialogContent>
+                                <DialogHeader>
+                                    <DialogTitle>Admin Override</DialogTitle>
+                                    <DialogDescription>
+                                        Force this submission into a terminal state. Overriding a finalized measurement may trigger an
+                                        automatic trust-level adjustment via Winnow.
+                                    </DialogDescription>
+                                </DialogHeader>
+
+                                <div className="space-y-4 py-2">
+                                    <div className="rounded-md border bg-muted/50 p-3 text-xs">
+                                        <p>
+                                            <span className="font-medium">Submitter:</span> {measurement.user?.username || 'Unknown'}
+                                            {measurement.user?.trust_level !== undefined && (
+                                                <span> (Current Trust Level: {measurement.user.trust_level})</span>
+                                            )}
+                                        </p>
+                                        <p className="mt-1">
+                                            <span className="font-medium">Current Status:</span> {measurement.validation_status}
+                                        </p>
+                                    </div>
+
+                                    <div className="space-y-1.5">
+                                        <Label htmlFor={`override-vote-${measurement.id}`}>Decision</Label>
+                                        <Select
+                                            value={overrideVote}
+                                            onValueChange={(value) => setOverrideVote(value as 'approve' | 'reject' | 'voided')}
+                                        >
+                                            <SelectTrigger id={`override-vote-${measurement.id}`}>
+                                                <SelectValue placeholder="Select decision" />
+                                            </SelectTrigger>
+                                            <SelectContent>
+                                                <SelectItem value="approve">Approve</SelectItem>
+                                                <SelectItem value="reject">Reject</SelectItem>
+                                                <SelectItem value="voided">Void</SelectItem>
+                                            </SelectContent>
+                                        </Select>
+                                    </div>
+
+                                    <div className="space-y-1.5">
+                                        <Label htmlFor={`override-note-${measurement.id}`}>Reason (optional)</Label>
+                                        <Textarea
+                                            id={`override-note-${measurement.id}`}
+                                            placeholder="Audit note explaining this override..."
+                                            value={overrideNote}
+                                            onChange={(e) => setOverrideNote(e.target.value.substring(0, 1000))}
+                                            className="h-24"
+                                        />
+                                    </div>
+                                </div>
+
+                                <DialogFooter>
+                                    <Button type="button" variant="outline" onClick={() => setOverrideOpen(false)} disabled={overriding}>
+                                        Cancel
+                                    </Button>
+                                    <Button type="button" onClick={handleOverride} disabled={overriding}>
+                                        {overriding ? 'Applying...' : 'Apply Override'}
+                                    </Button>
+                                </DialogFooter>
+                            </DialogContent>
+                        </Dialog>
+                    )}
+                </div>
+            )}
         </div>
     );
 }
@@ -244,7 +405,7 @@ export default function ShowTree({ tree, measurements }: ShowTreeProps) {
                                     <div className="space-y-4">
                                         <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
                                             {measurements.data.map((measurement: TreeMeasurement) => (
-                                                <MeasurementCard key={measurement.id} measurement={measurement} />
+                                                <MeasurementCard key={measurement.id} treeId={tree.id} measurement={measurement} />
                                             ))}
                                         </div>
 

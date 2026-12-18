@@ -1,7 +1,7 @@
 import { usePermissions } from '@/hooks/use-permissions';
 import { NavItem } from '@/types';
 import { usePage } from '@inertiajs/react';
-import { BookOpen, Folder, LayoutGrid, Shield, Trees, Users, ScrollText } from 'lucide-react';
+import { BookOpen, ClipboardCheck, Folder, LayoutGrid, ScrollText, Shield, Trees, Users } from 'lucide-react';
 import { createContext, ReactNode, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { checkMixed, checkPermissions, checkRoles } from '@/lib/permissions';
 
@@ -42,6 +42,11 @@ export const panelViews: PanelView[] = [
                 icon: Trees,
                 requiredPermissions: 'view tree map',
             },
+            {
+                title: 'Review Queue',
+                href: '/reviews',
+                icon: ClipboardCheck,
+            },
         ],
         footerNavItems: [
             {
@@ -72,6 +77,11 @@ export const panelViews: PanelView[] = [
                 href: '/expert/tree-species',
                 icon: Trees,
                 requiredPermissions: 'view tree species',
+            },
+            {
+                title: 'Review Queue',
+                href: '/reviews',
+                icon: ClipboardCheck,
             },
         ],
         footerNavItems: [

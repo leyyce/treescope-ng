@@ -168,6 +168,8 @@ export interface TreeMeasurement {
     confidence_score: number | null;
     winnow_status_updated_at: string | null;
     note: string | null;
+    can_withdraw?: boolean;
+    can_override?: boolean;
     created_at: string;
     updated_at: string;
 
@@ -189,4 +191,44 @@ export interface TreePhoto {
     updated_at: string;
 
     [key: string]: unknown;
+}
+
+export interface ReviewTier {
+    review_tier: string;
+    threshold_score: number;
+    blocked_roles: string[];
+}
+
+export interface ActiveVote {
+    user_id: string;
+    user_role: string;
+    vote: string;
+    is_override: boolean;
+    note: string | null;
+    created_at: string;
+}
+
+export interface ReviewTask {
+    submission_id: string;
+    entity_id: string;
+    measurement_id: string;
+    confidence_score: number;
+    submitted_at: string;
+    review_tiers: ReviewTier[];
+    votes: ActiveVote[];
+    current_user_vote: ActiveVote | null;
+    measurement: TreeMeasurement;
+}
+
+export interface ReviewPagination {
+    total: number;
+    page: number;
+    per_page: number;
+    last_page: number;
+}
+
+export interface ReviewerContext {
+    trust_level: number;
+    trust_tier: string;
+    winnow_role: string;
 }

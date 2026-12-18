@@ -20,9 +20,13 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        // Implicitly grant "Super Admin" role all permissions
-        // This works in the app by using gate-related functions like auth()->user->can() and @can()
+        // Implicitly grant "Super Admin" role all Spatie permissions, while letting
+        // domain-stateful Winnow lifecycle abilities enforce ownership/state invariants.
         Gate::before(function ($user, $ability) {
+            if (in_array($ability, ['withdraw', 'override'], true)) {
+                return null;
+            }
+
             return $user->hasRole('Super Admin') ? true : null;
         });
     }
