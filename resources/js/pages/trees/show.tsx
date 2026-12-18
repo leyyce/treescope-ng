@@ -1,12 +1,15 @@
+import { InertiaPaginator } from '@/components/inertia_paginator';
+import LocationDisplay from '@/components/location-display';
+import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { ValidationStatusBadge } from '@/components/validation-status-badge';
 import AppLayout from '@/layouts/app-layout';
-import LocationDisplay from '@/components/location-display';
 import type { BreadcrumbItem, Paginator as PaginationType, Tree, TreeMeasurement, TreePhoto } from '@/types';
 import { Head, Link } from '@inertiajs/react';
-import { useEffect, useState } from 'react';
-import { InertiaPaginator } from '@/components/inertia_paginator';
 import { Icon } from 'leaflet';
+import { Gauge } from 'lucide-react';
+import { useEffect, useState } from 'react';
 import treeMarker from '../../../img/tree_marker.svg';
 
 interface ShowTreeProps {
@@ -59,6 +62,15 @@ function MeasurementCard({ measurement }: MeasurementCardProps) {
     return (
         <div className="rounded-md border bg-card p-4 shadow-sm">
             <div className="mb-4 flex flex-col space-y-2">
+                <div className="flex flex-wrap items-center justify-between gap-2 pb-1">
+                    <ValidationStatusBadge status={measurement.validation_status} />
+                    {measurement.confidence_score !== null && measurement.confidence_score !== undefined && (
+                        <Badge variant="secondary" className="gap-1 font-mono text-xs">
+                            <Gauge className="h-3 w-3" />
+                            <span>Score: {Number(measurement.confidence_score).toFixed(1)}%</span>
+                        </Badge>
+                    )}
+                </div>
                 <div className="flex justify-between">
                     <span>
                         <p className="text-sm">Measured by</p>

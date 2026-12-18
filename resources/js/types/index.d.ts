@@ -51,11 +51,20 @@ export interface NavItem {
     requiredMixed?: string | string[];
 }
 
+export type ValidationStatus = 'unsubmitted' | 'pending_review' | 'approved' | 'rejected' | 'voided';
+
+export interface FlashMessages {
+    success?: string | null;
+    error?: string | null;
+    warning?: string | null;
+}
+
 export interface SharedData {
     name: string;
     quote: { message: string; author: string };
     auth: Auth;
     ziggy: Config & { location: string };
+    flash?: FlashMessages;
     sidebarOpen: boolean;
 
     [key: string]: unknown;
@@ -87,6 +96,7 @@ export interface User {
     first_name: string;
     last_name: string;
     step_length: number;
+    trust_level?: number;
     email: string;
     email_verified_at: string | null;
     created_at: string;
@@ -149,9 +159,14 @@ export interface TreeMeasurement {
     id: string;
     tree_id: string;
     user_id: string;
-    height: string;
+    height: number | string;
     inclination: number;
     trunk_diameter: number;
+    step_length_measured: boolean;
+    winnow_submission_id: string | null;
+    validation_status: ValidationStatus;
+    confidence_score: number | null;
+    winnow_status_updated_at: string | null;
     note: string | null;
     created_at: string;
     updated_at: string;

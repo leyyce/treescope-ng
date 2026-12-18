@@ -2,6 +2,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { Switch } from '@/components/ui/switch';
 import { Textarea } from '@/components/ui/textarea';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
@@ -32,6 +33,7 @@ export default function CreateTreeMeasurement({ tree, maxPhotoSizeMb = 20, maxPh
         trunk_diameter: '',
         height: '',
         inclination: '',
+        step_length_measured: false,
         note: '',
         photos: [] as { file: File | null; note: string }[],
     });
@@ -261,6 +263,42 @@ export default function CreateTreeMeasurement({ tree, maxPhotoSizeMb = 20, maxPh
                                     <span className="text-sm font-medium">°</span>
                                 </div>
                                 {errors.inclination && <p className="mt-1 text-sm text-red-500">{errors.inclination}</p>}
+                            </div>
+
+                            {/* Step Length Measured */}
+                            <div className="space-y-2">
+                                <div className="flex items-start justify-between gap-4 rounded-md border p-4">
+                                    <div className="space-y-1">
+                                        <Label htmlFor="step-length-measured" className="text-base">
+                                            Distance / Step Length Physically Measured
+                                            <TooltipProvider>
+                                                <Tooltip>
+                                                    <TooltipTrigger asChild>
+                                                        <Button type="button" variant="ghost" size="icon" className="ml-1 h-5 w-5">
+                                                            <HelpCircle className="h-4 w-4" />
+                                                        </Button>
+                                                    </TooltipTrigger>
+                                                    <TooltipContent>
+                                                        <p className="max-w-xs">
+                                                            Indicates whether your distance to the tree was physically measured (e.g., with a tape
+                                                            measure or calibrated step length) rather than roughly estimated.
+                                                        </p>
+                                                    </TooltipContent>
+                                                </Tooltip>
+                                            </TooltipProvider>
+                                        </Label>
+                                        <p className="text-sm text-muted-foreground">
+                                            Enable if you physically measured your step length or distance to the tree instead of estimating it.
+                                            Physically measured distances improve the measurement&apos;s confidence score.
+                                        </p>
+                                    </div>
+                                    <Switch
+                                        id="step-length-measured"
+                                        checked={data.step_length_measured}
+                                        onCheckedChange={(checked) => setData('step_length_measured', checked === true)}
+                                    />
+                                </div>
+                                {errors.step_length_measured && <p className="mt-1 text-sm text-red-500">{errors.step_length_measured}</p>}
                             </div>
 
                             {/* Photos */}

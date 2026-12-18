@@ -35,7 +35,6 @@ import {
 } from '@/components/ui/alert-dialog';
 import { Plus, Pencil, Trash2, Search, Eye } from 'lucide-react';
 import { toast } from 'sonner';
-import { Toaster } from '@/components/ui/sonner';
 import { Badge } from '@/components/ui/badge';
 import { Checkbox } from '@/components/ui/checkbox';
 
@@ -201,7 +200,6 @@ export default function Users({ users, roles, filters }: UsersPageProps) {
   return (
     <AppLayout breadcrumbs={breadcrumbs}>
       <Head title="User Management" />
-      <Toaster position="top-center" />
       <div className="flex h-full flex-1 flex-col gap-4 rounded-xl p-4">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <h1 className="text-2xl font-bold">User Management</h1>

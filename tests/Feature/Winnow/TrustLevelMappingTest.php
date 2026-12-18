@@ -43,9 +43,10 @@ test('trust level helpers resolve database records and sync user trust_level_id'
         ->and(TrustLevel::forScore(75)?->id)->toBe($trusted->id)
         ->and(TrustLevel::idForScore(100))->toBe($trusted->id);
 
-    $user = User::factory()->create([
+    $user = User::factory()->create();
+    $user->forceFill([
         'trust_level_id' => $untrusted->id,
-    ]);
+    ])->save();
 
     expect($user->trust_level)->toBe(0)
         ->and($user->resolveTrustLevelForScore()?->id)->toBe($untrusted->id);

@@ -18,11 +18,13 @@ test('builds a contract-compliant submission envelope with strict types and time
 
     $user = User::factory()->create([
         'username' => 'alice_forester',
+    ]);
+    $user->syncRoles(['User', 'Expert']);
+    $user->forceFill([
         'trust_level' => 62,
         'created_at' => CarbonImmutable::parse('2025-06-01T10:00:00+00:00'),
         'updated_at' => CarbonImmutable::parse('2026-12-10T12:00:00+00:00'),
-    ]);
-    $user->syncRoles(['User', 'Expert']);
+    ])->save();
 
     $species = TreeSpecies::factory()->create(['name' => 'Waldkiefer']);
     $condition = TreeCondition::factory()->create();

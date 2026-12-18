@@ -35,7 +35,6 @@ import {
 } from '@/components/ui/alert-dialog';
 import { Plus, Pencil, Trash2, Search, Eye } from 'lucide-react';
 import { toast } from 'sonner';
-import { Toaster } from '@/components/ui/sonner';
 import { usePermissions } from '@/hooks/use-permissions';
 
 interface TreeSpeciesPageProps {
@@ -184,7 +183,6 @@ export default function TreeSpeciesPage({ treeSpecies, filters }: TreeSpeciesPag
   return (
     <AppLayout breadcrumbs={breadcrumbs}>
       <Head title="Tree Species Management" />
-      <Toaster position="top-center" />
       <div className="flex h-full flex-1 flex-col gap-4 rounded-xl p-4">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <h1 className="text-2xl font-bold">Tree Species Management</h1>
