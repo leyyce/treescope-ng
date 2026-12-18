@@ -3,12 +3,15 @@
 namespace App\Models;
 
 use Clickbar\Magellan\Data\Geometries\Point;
+use Database\Factories\TreeFactory;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasManyThrough;
+use Illuminate\Support\Carbon;
 
 /**
  * @property string $id
@@ -17,16 +20,17 @@ use Illuminate\Database\Eloquent\Relations\HasManyThrough;
  * @property string $tree_condition_id
  * @property string $tree_location_confidence_id
  * @property Point $location
- * @property \Illuminate\Support\Carbon|null $created_at
- * @property \Illuminate\Support\Carbon|null $updated_at
- * @property-read \App\Models\TreeCondition $treeCondition
- * @property-read \App\Models\TreeLocationConfidence $treeLocationConfidence
- * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\TreeMeasurement> $treeMeasurements
+ * @property Carbon|null $created_at
+ * @property Carbon|null $updated_at
+ * @property-read TreeCondition $treeCondition
+ * @property-read TreeLocationConfidence $treeLocationConfidence
+ * @property-read Collection<int, TreeMeasurement> $treeMeasurements
  * @property-read int|null $tree_measurements_count
- * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\TreePhoto> $treePhotos
+ * @property-read Collection<int, TreePhoto> $treePhotos
  * @property-read int|null $tree_photos_count
- * @property-read \App\Models\TreeSpecies $treeSpecies
- * @property-read \App\Models\User $user
+ * @property-read TreeSpecies $treeSpecies
+ * @property-read User $user
+ *
  * @method static \Database\Factories\TreeFactory factory($count = null, $state = [])
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Tree newModelQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Tree newQuery()
@@ -39,11 +43,12 @@ use Illuminate\Database\Eloquent\Relations\HasManyThrough;
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Tree whereTreeSpeciesId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Tree whereUpdatedAt($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Tree whereUserId($value)
+ *
  * @mixin \Eloquent
  */
 class Tree extends Model
 {
-    /** @use HasFactory<\Database\Factories\TreeFactory> */
+    /** @use HasFactory<TreeFactory> */
     use HasFactory, HasUuids;
 
     protected $fillable = [

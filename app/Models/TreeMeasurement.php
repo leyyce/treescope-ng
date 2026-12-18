@@ -20,13 +20,13 @@ use Illuminate\Support\Carbon;
  * @property int $inclination
  * @property int $trunk_diameter
  * @property string|null $note
+ * @property Carbon|null $created_at
+ * @property Carbon|null $updated_at
  * @property bool $step_length_measured
  * @property string|null $winnow_submission_id
  * @property ValidationStatus $validation_status
  * @property float|null $confidence_score
  * @property Carbon|null $winnow_status_updated_at
- * @property Carbon|null $created_at
- * @property Carbon|null $updated_at
  * @property-read Tree $tree
  * @property-read Collection<int, TreePhoto> $treePhotos
  * @property-read int|null $tree_photos_count
@@ -36,15 +36,20 @@ use Illuminate\Support\Carbon;
  * @method static \Illuminate\Database\Eloquent\Builder<static>|TreeMeasurement newModelQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|TreeMeasurement newQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|TreeMeasurement query()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|TreeMeasurement whereConfidenceScore($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|TreeMeasurement whereCreatedAt($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|TreeMeasurement whereHeight($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|TreeMeasurement whereId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|TreeMeasurement whereInclination($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|TreeMeasurement whereNote($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|TreeMeasurement whereStepLengthMeasured($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|TreeMeasurement whereTreeId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|TreeMeasurement whereTrunkDiameter($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|TreeMeasurement whereUpdatedAt($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|TreeMeasurement whereUserId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|TreeMeasurement whereValidationStatus($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|TreeMeasurement whereWinnowStatusUpdatedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|TreeMeasurement whereWinnowSubmissionId($value)
  *
  * @mixin \Eloquent
  */

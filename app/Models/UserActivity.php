@@ -2,11 +2,13 @@
 
 namespace App\Models;
 
+use Database\Factories\UserActivityFactory;
 use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Carbon;
 
 /**
  * @property string $id
@@ -14,9 +16,10 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property string $action
  * @property string|null $details
  * @property string|null $ip_address
- * @property \Illuminate\Support\Carbon|null $created_at
- * @property \Illuminate\Support\Carbon|null $updated_at
- * @property-read \App\Models\User $user
+ * @property Carbon|null $created_at
+ * @property Carbon|null $updated_at
+ * @property-read User $user
+ *
  * @method static \Database\Factories\UserActivityFactory factory($count = null, $state = [])
  * @method static \Illuminate\Database\Eloquent\Builder<static>|UserActivity newModelQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|UserActivity newQuery()
@@ -28,11 +31,12 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @method static \Illuminate\Database\Eloquent\Builder<static>|UserActivity whereIpAddress($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|UserActivity whereUpdatedAt($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|UserActivity whereUserId($value)
+ *
  * @mixin \Eloquent
  */
 class UserActivity extends Model
 {
-    /** @use HasFactory<\Database\Factories\UserActivityFactory> */
+    /** @use HasFactory<UserActivityFactory> */
     use HasFactory, HasUuids;
 
     /**
@@ -58,11 +62,7 @@ class UserActivity extends Model
     /**
      * Log a user activity.
      *
-     * @param User $user
-     * @param string $action
-     * @param string|null $details
-     * @param string|null $ipAddress
-     * @return UserActivity
+     * @param  User  $user
      */
     public static function log(Authenticatable $user, string $action, ?string $details = null, ?string $ipAddress = null): UserActivity
     {

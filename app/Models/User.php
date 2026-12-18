@@ -28,7 +28,6 @@ use Illuminate\Support\Carbon;
  * @property Carbon|null $email_verified_at
  * @property string $password
  * @property string $trust_level_id
- * @property int $trust_level
  * @property Point|null $home_location
  * @property int $step_length
  * @property int $xp
@@ -36,6 +35,7 @@ use Illuminate\Support\Carbon;
  * @property string|null $last_activity
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
+ * @property int $trust_level
  * @property-read Collection<int, UserActivity> $activities
  * @property-read int|null $activities_count
  * @property-read DatabaseNotificationCollection<int, DatabaseNotification> $notifications
@@ -69,6 +69,7 @@ use Illuminate\Support\Carbon;
  * @method static \Illuminate\Database\Eloquent\Builder<static>|User wherePassword($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|User whereRememberToken($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|User whereStepLength($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|User whereTrustLevel($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|User whereTrustLevelId($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|User whereUpdatedAt($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|User whereUsername($value)

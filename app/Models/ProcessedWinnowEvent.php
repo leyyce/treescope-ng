@@ -10,6 +10,16 @@ use Illuminate\Support\Carbon;
  * @property string $event_type
  * @property string $submission_id
  * @property Carbon $processed_at
+ *
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|ProcessedWinnowEvent newModelQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|ProcessedWinnowEvent newQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|ProcessedWinnowEvent query()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|ProcessedWinnowEvent whereEventId($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|ProcessedWinnowEvent whereEventType($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|ProcessedWinnowEvent whereProcessedAt($value)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|ProcessedWinnowEvent whereSubmissionId($value)
+ *
+ * @mixin \Eloquent
  */
 class ProcessedWinnowEvent extends Model
 {
