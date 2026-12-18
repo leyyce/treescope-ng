@@ -3,8 +3,8 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use App\Models\User;
 use App\Models\Role;
+use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rules;
@@ -21,7 +21,7 @@ class UserController extends Controller
         $search = $request->input('search', '');
 
         $users = User::query()
-            ->with('roles')
+            ->with(['roles', 'trustLevel'])
             ->when($search, function ($query, $search) {
                 $query->where(function ($query) use ($search) {
                     $query->where('username', 'like', "%{$search}%")
@@ -57,6 +57,7 @@ class UserController extends Controller
             'email' => 'required|string|email|max:255|unique:users,email',
             'password' => ['required', 'confirmed', Rules\Password::defaults()],
             'step_length' => 'required|integer|between:50,100',
+            'trust_level' => 'sometimes|integer|min:0|max:100',
             'roles' => 'array',
         ]);
 
@@ -68,6 +69,12 @@ class UserController extends Controller
             'password' => Hash::make($validated['password']),
             'step_length' => $validated['step_length'],
         ]);
+
+        if (array_key_exists('trust_level', $validated)) {
+            $user->forceFill(['trust_level' => (int) $validated['trust_level']]);
+            $user->syncTrustLevelFromScore();
+            $user->save();
+        }
 
         if (isset($validated['roles'])) {
             $user->syncRoles($validated['roles']);
@@ -82,12 +89,13 @@ class UserController extends Controller
     public function update(Request $request, User $user)
     {
         $validated = $request->validate([
-            'username' => 'required|string|max:255|unique:users,username,' . $user->id,
+            'username' => 'required|string|max:255|unique:users,username,'.$user->id,
             'first_name' => 'required|string|max:255',
             'last_name' => 'required|string|max:255',
-            'email' => 'required|string|email|max:255|unique:users,email,' . $user->id,
+            'email' => 'required|string|email|max:255|unique:users,email,'.$user->id,
             'password' => $request->filled('password') ? ['confirmed', Rules\Password::defaults()] : '',
             'step_length' => 'required|integer|between:50,100',
+            'trust_level' => 'sometimes|integer|min:0|max:100',
             'roles' => 'array',
         ]);
 
@@ -104,6 +112,12 @@ class UserController extends Controller
         }
 
         $user->update($userData);
+
+        if (array_key_exists('trust_level', $validated)) {
+            $user->forceFill(['trust_level' => (int) $validated['trust_level']]);
+            $user->syncTrustLevelFromScore();
+            $user->save();
+        }
 
         if (isset($validated['roles'])) {
             $user->syncRoles($validated['roles']);

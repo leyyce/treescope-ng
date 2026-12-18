@@ -90,13 +90,24 @@ interface Role {
     [key: string]: unknown;
 }
 
+export interface TrustLevel {
+    id: string;
+    name: string;
+    description: string;
+}
+
 export interface User {
-    id: number;
+    id: string;
     username: string;
     first_name: string;
     last_name: string;
     step_length: number;
     trust_level?: number;
+    trust_level_id?: string;
+    trust_level_relation?: TrustLevel;
+    trust_level_name?: string;
+    trustLevel?: TrustLevel;
+    trust_level_tier?: string;
     email: string;
     email_verified_at: string | null;
     created_at: string;
@@ -104,6 +115,7 @@ export interface User {
 
     avatar?: string;
     roles?: Role[];
+    trust_level_model?: TrustLevel;
 
     [key: string]: unknown;
 }
@@ -125,6 +137,11 @@ export interface Tree {
     tree_condition?: TreeCondition;
     tree_measurements?: TreeMeasurement[];
     tree_photos?: TreePhoto[];
+    total_measurements_count?: number;
+    approved_measurements_count?: number;
+    pending_measurements_count?: number;
+    rejected_measurements_count?: number;
+    own_pending_measurements_count?: number;
 
     [key: string]: unknown;
 }
@@ -170,6 +187,8 @@ export interface TreeMeasurement {
     note: string | null;
     can_withdraw?: boolean;
     can_override?: boolean;
+    can_view_audit?: boolean;
+    review_task?: MeasurementReviewTask | null;
     created_at: string;
     updated_at: string;
 
@@ -201,11 +220,43 @@ export interface ReviewTier {
 
 export interface ActiveVote {
     user_id: string;
+    username?: string | null;
     user_role: string;
     vote: string;
     is_override: boolean;
     note: string | null;
     created_at: string;
+}
+
+export interface MeasurementReviewTask {
+    submission_id: string;
+    review_tiers: ReviewTier[];
+    votes: ActiveVote[];
+    current_user_vote: ActiveVote | null;
+}
+
+export interface RuleBreakdown {
+    rule: string;
+    weight: number;
+    score: number;
+    weighted_score: number;
+    details: string | null;
+}
+
+export interface MeasurementAuditResult {
+    submission_id: string;
+    status: ValidationStatus;
+    confidence_score: number;
+    trust_delta: number;
+    supersede_reason: string | null;
+    created_at: string;
+    thresholds: {
+        auto_approve_min: number;
+        manual_review_min: number;
+    };
+    breakdown: RuleBreakdown[];
+    required_validations: ReviewTier[];
+    votes: ActiveVote[];
 }
 
 export interface ReviewTask {
@@ -231,4 +282,8 @@ export interface ReviewerContext {
     trust_level: number;
     trust_tier: string;
     winnow_role: string;
+    display_role?: string;
+    is_admin_override_only?: boolean;
+    can_access_qa_view?: boolean;
+    peer_review_min_trust?: number;
 }

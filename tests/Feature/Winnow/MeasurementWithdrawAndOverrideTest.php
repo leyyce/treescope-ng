@@ -257,10 +257,11 @@ test('trees/show exposes accurate can_withdraw and can_override capability flags
     $admin->syncRoles(['Admin']);
 
     $this->actingAs($admin)
-        ->get("/trees/{$tree->id}")
+        ->get("/trees/{$tree->id}?view=qa")
         ->assertOk()
         ->assertInertia(fn (Assert $page) => $page
             ->component('trees/show')
+            ->where('isQaView', true)
             ->where('measurements.data.0.can_withdraw', false)
             ->where('measurements.data.0.can_override', true)
         );

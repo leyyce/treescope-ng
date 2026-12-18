@@ -3,7 +3,7 @@ import { Input } from '@/components/ui/input';
 import { useIsMobile } from '@/hooks/use-mobile';
 import type { Tree } from '@/types';
 import { Icon, LatLng, Map as LeafletMap } from 'leaflet';
-import { Locate, MapPin, Search, User, Calendar, Ruler, Trees, Info, MapPin as PinIcon, FileText } from 'lucide-react';
+import { Locate, MapPin, Search, User, Calendar, Ruler, Trees, Info, MapPin as PinIcon, FileText, CheckCircle2, Clock } from 'lucide-react';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { MapContainer, Marker, Popup, TileLayer, useMapEvents } from 'react-leaflet';
 
@@ -13,6 +13,7 @@ import markerShadow from 'leaflet/dist/images/marker-shadow.png';
 
 import { Link } from '@inertiajs/react';
 import treeMarker from '../../img/tree_marker.svg';
+import treeMarkerUnverified from '../../img/tree_marker_unverified.svg';
 import MapResizer from '@/components/map-resizer';
 
 interface MapPickerProps {
@@ -20,6 +21,7 @@ interface MapPickerProps {
     onChange?: (location: { lat: number; lng: number; accuracy: number | null }) => void;
     className?: string;
     trees?: Tree[];
+    isQaMode?: boolean;
 }
 
 // Custom marker icon for location selection
@@ -33,13 +35,22 @@ const locationIcon = new Icon({
     shadowSize: [41, 41],
 });
 
-// Custom marker icon for trees (green color)
+// Custom marker icon for verified trees (green)
 const treeIcon = new Icon({
     iconUrl: treeMarker,
     iconRetinaUrl: treeMarker,
     iconSize: [40, 40],
     iconAnchor: [20, 40],
     popupAnchor: [0, -40],
+});
+
+// Custom marker icon for unverified trees (amber)
+const unverifiedTreeIcon = new Icon({
+    iconUrl: treeMarkerUnverified,
+    iconRetinaUrl: treeMarkerUnverified,
+    iconSize: [36, 36],
+    iconAnchor: [18, 36],
+    popupAnchor: [0, -36],
 });
 
 // Component to handle map events
@@ -52,7 +63,7 @@ function MapEvents({ onLocationSelect }: { onLocationSelect: (latlng: LatLng) =>
     return null;
 }
 
-export default function TreeMap({ value, onChange, className = '', trees = [] }: MapPickerProps) {
+export default function TreeMap({ value, onChange, className = '', trees = [], isQaMode = false }: MapPickerProps) {
     // Check if we're on a mobile device
     const isMobile = useIsMobile();
 
@@ -437,24 +448,74 @@ export default function TreeMap({ value, onChange, className = '', trees = [] }:
                         maxZoom={20}
                     />
 
-                    {/* Marker for the selected location */}
-                    <Marker position={[location.lat, location.lng]} icon={locationIcon} />
+                    {/* Marker for the selected location (only shown once user picks/searches a location) */}
+                    {value && <Marker position={[location.lat, location.lng]} icon={locationIcon} />}
 
-                    {/* Markers for all trees */}
+                    {/* Markers for all trees (RFC 7946 GeoJSON: coordinates = [lng, lat]) */}
                     {trees.map((tree) => {
-                        const lat = tree.location.coordinates[0];
-                        const lng = tree.location.coordinates[1];
+                        const lng = tree.location.coordinates[0];
+                        const lat = tree.location.coordinates[1];
+                        const approvedCount = tree.approved_measurements_count ?? 0;
+                        const pendingCount = tree.pending_measurements_count ?? 0;
+                        const rejectedCount = tree.rejected_measurements_count ?? 0;
+                        const ownPendingCount = tree.own_pending_measurements_count ?? 0;
+                        const isVerified = approvedCount > 0;
+
                         return (
-                            <Marker key={tree.id} position={[lat, lng]} icon={treeIcon}>
+                            <Marker
+                                key={tree.id}
+                                position={[lat, lng]}
+                                icon={isVerified ? treeIcon : unverifiedTreeIcon}
+                                opacity={isVerified ? 1 : 0.85}
+                            >
                                 <Popup className="tree-popup">
                                     <div className={`${isMobile ? 'max-w-[280px]' : 'max-w-[350px]'} overflow-y-auto overflow-x-hidden`}>
-                                        <div className="mb-3 rounded-md bg-green-100 p-0.1 pb-0.1">
-                                            <div className="flex items-center">
-                                                <Trees className="mr-2 h-5 w-5 text-green-700" />
-                                                <h3 className="text-lg font-bold text-green-800">{tree.tree_species?.name || 'Unknown Tree Type'}</h3>
+                                        <div
+                                            className={`mb-3 rounded-md p-2 ${
+                                                isVerified ? 'bg-emerald-50 border border-emerald-200' : 'bg-amber-50 border border-amber-200'
+                                            }`}
+                                        >
+                                            <div className="flex items-center justify-between gap-2">
+                                                <div className="flex items-center">
+                                                    <Trees
+                                                        className={`mr-1.5 h-4 w-4 shrink-0 ${
+                                                            isVerified ? 'text-emerald-700' : 'text-amber-700'
+                                                        }`}
+                                                    />
+                                                    <h3
+                                                        className={`text-base font-bold ${
+                                                            isVerified ? 'text-emerald-900' : 'text-amber-900'
+                                                        }`}
+                                                    >
+                                                        {tree.tree_species?.name || 'Unknown Tree Type'}
+                                                    </h3>
+                                                </div>
+                                                <span
+                                                    className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-semibold ${
+                                                        isVerified
+                                                            ? 'bg-emerald-100 text-emerald-800'
+                                                            : 'bg-amber-100 text-amber-800'
+                                                    }`}
+                                                >
+                                                    {isVerified ? (
+                                                        <>
+                                                            <CheckCircle2 className="h-3 w-3" /> Verified
+                                                        </>
+                                                    ) : (
+                                                        <>
+                                                            <Clock className="h-3 w-3" /> Unverified
+                                                        </>
+                                                    )}
+                                                </span>
                                             </div>
                                             {tree.tree_species?.scientific_name && (
-                                                <p className="mt-1 text-sm italic text-green-700 pb-1 pl-1">{tree.tree_species.scientific_name}</p>
+                                                <p
+                                                    className={`mt-0.5 text-xs italic ${
+                                                        isVerified ? 'text-emerald-700' : 'text-amber-700'
+                                                    }`}
+                                                >
+                                                    {tree.tree_species.scientific_name}
+                                                </p>
                                             )}
                                         </div>
 
@@ -463,7 +524,9 @@ export default function TreeMap({ value, onChange, className = '', trees = [] }:
                                                 <PinIcon className="mr-2 mt-0.5 h-4 w-4 flex-shrink-0 text-gray-500" />
                                                 <div className="flex flex-col">
                                                     <span className="font-medium text-gray-700">Coordinates:</span>
-                                                    <span className="truncate text-gray-600">{tree.location.coordinates[0].toFixed(4)}, {tree.location.coordinates[1].toFixed(4)}</span>
+                                                    <span className="truncate text-gray-600">
+                                                        {lat.toFixed(4)}, {lng.toFixed(4)}
+                                                    </span>
                                                 </div>
                                             </div>
 
@@ -474,7 +537,7 @@ export default function TreeMap({ value, onChange, className = '', trees = [] }:
                                                         <span className="font-medium text-gray-700">Condition:</span>
                                                         <span className="text-gray-600">{tree.tree_condition.name}</span>
                                                         {tree.tree_condition?.description && (
-                                                            <span className={`text-gray-500 text-xs mt-0.5`}>
+                                                            <span className="mt-0.5 text-xs text-gray-500">
                                                                 {tree.tree_condition.description}
                                                             </span>
                                                         )}
@@ -486,7 +549,16 @@ export default function TreeMap({ value, onChange, className = '', trees = [] }:
                                                 <Ruler className="mr-2 mt-0.5 h-4 w-4 flex-shrink-0 text-gray-500" />
                                                 <div className="flex flex-col">
                                                     <span className="font-medium text-gray-700">Measurements:</span>
-                                                    <span className="text-gray-600">{tree.tree_measurements?.length || 0}</span>
+                                                    {isQaMode ? (
+                                                        <span className="text-gray-600">
+                                                            {approvedCount} approved · {pendingCount} pending · {rejectedCount} rejected
+                                                        </span>
+                                                    ) : (
+                                                        <span className="text-gray-600">
+                                                            {approvedCount} verified
+                                                            {ownPendingCount > 0 ? ` · ${ownPendingCount} your pending` : ''}
+                                                        </span>
+                                                    )}
                                                 </div>
                                             </div>
 
@@ -508,11 +580,11 @@ export default function TreeMap({ value, onChange, className = '', trees = [] }:
                                         </div>
 
                                         <Link
-                                            href={route('trees.show', { tree: tree.id })}
+                                            href={isQaMode ? `/trees/${tree.id}?view=qa` : route('trees.show', { tree: tree.id })}
                                             className="mt-2 inline-flex w-full items-center justify-center rounded-md bg-green-600 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-green-500 focus:ring-offset-2"
                                         >
                                             <FileText className="mr-2 h-4 w-4" />
-                                            View Tree Details
+                                            {isQaMode ? 'Inspect Tree (QA)' : 'View Tree Details'}
                                         </Link>
                                     </div>
                                 </Popup>

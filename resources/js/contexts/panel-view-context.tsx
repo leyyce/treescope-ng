@@ -2,7 +2,7 @@ import { usePermissions } from '@/hooks/use-permissions';
 import { NavItem } from '@/types';
 import { usePage } from '@inertiajs/react';
 import { BookOpen, ClipboardCheck, Folder, LayoutGrid, ScrollText, Shield, Trees, Users } from 'lucide-react';
-import { createContext, ReactNode, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import { createContext, ReactNode, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { checkMixed, checkPermissions, checkRoles } from '@/lib/permissions';
 
 // Define the available panel views
@@ -60,6 +60,7 @@ export const panelViews: PanelView[] = [
                 icon: BookOpen,
             },
         ],
+        urlPatterns: ['/dashboard'],
         requiredPermissions: 'access user panel',
     },
     {
@@ -73,15 +74,21 @@ export const panelViews: PanelView[] = [
                 requiredPermissions: 'view expert dashboard',
             },
             {
+                title: 'Review Queue',
+                href: '/reviews',
+                icon: ClipboardCheck,
+            },
+            {
+                title: 'QA Tree Map',
+                href: '/expert/tree-map',
+                icon: Trees,
+                requiredPermissions: 'view tree map',
+            },
+            {
                 title: 'Tree Species',
                 href: '/expert/tree-species',
                 icon: Trees,
                 requiredPermissions: 'view tree species',
-            },
-            {
-                title: 'Review Queue',
-                href: '/reviews',
-                icon: ClipboardCheck,
             },
         ],
         footerNavItems: [
@@ -126,7 +133,13 @@ export const panelViews: PanelView[] = [
                 href: '/admin/permissions',
                 icon: ScrollText,
                 requiredPermissions: 'view permissions',
-            }
+            },
+            {
+                title: 'QA Tree Map',
+                href: '/tree-map?mode=qa',
+                icon: Trees,
+                requiredPermissions: 'view tree map',
+            },
         ],
         footerNavItems: [
             {
@@ -195,6 +208,8 @@ class ViewRegistry {
     }
 
     findViewForUrl(url: string): PanelView | undefined {
+        const cleanPath = url.split('?')[0];
+
         for (const view of this.views.values()) {
             if (
                 view.urlPatterns &&
@@ -202,9 +217,9 @@ class ViewRegistry {
                     // Simple pattern matching - could be enhanced with regex
                     if (pattern.endsWith('*')) {
                         const prefix = pattern.slice(0, -1);
-                        return url.startsWith(prefix);
+                        return cleanPath.startsWith(prefix);
                     }
-                    return url === pattern || url.startsWith(`${pattern}/`);
+                    return cleanPath === pattern || cleanPath.startsWith(`${pattern}/`);
                 })
             ) {
                 return view;
@@ -234,20 +249,53 @@ interface PanelViewProviderProps {
     children: ReactNode;
 }
 
+const PANEL_STORAGE_KEY = 'treescope_active_panel_view';
+
 export function PanelViewProvider({ children }: PanelViewProviderProps) {
     const page = usePage();
     const { permissions, roles } = usePermissions();
     const [registry] = useState(() => new ViewRegistry(panelViews));
-    const [currentView, setCurrentViewState] = useState<PanelView>(() => {
-        return panelViews[0];
-    });
 
-    // Set current view
+    // Get views that the user has permission to access
+    const accessibleViews = useMemo(
+        () => registry.getAccessibleViews(permissions, roles),
+        [registry, permissions, roles],
+    );
+
+    const resolveInitialView = (): PanelView => {
+        // 1. Prefer an explicit panel-scoped URL match (e.g. /expert/* or /admin/*)
+        const urlMatched = registry.findViewForUrl(page.url);
+        if (urlMatched && accessibleViews.some((v) => v.id === urlMatched.id)) {
+            return urlMatched;
+        }
+
+        // 2. Preserve the user's last selected panel across shared routes (/reviews, /tree-map, /trees/*)
+        if (typeof window !== 'undefined') {
+            const storedId = window.sessionStorage.getItem(PANEL_STORAGE_KEY);
+            if (storedId) {
+                const storedView = accessibleViews.find((v) => v.id === storedId);
+                if (storedView) {
+                    return storedView;
+                }
+            }
+        }
+
+        // 3. Fall back to the first accessible view (never forces User Panel for Expert-only accounts)
+        return accessibleViews[0] ?? panelViews[0];
+    };
+
+    const [currentView, setCurrentViewState] = useState<PanelView>(resolveInitialView);
+    const lastUrlRef = useRef<string>(page.url);
+
+    // Set current view and persist choice in sessionStorage
     const setCurrentView = useCallback(
         (viewId: string) => {
             const view = registry.getView(viewId);
             if (view) {
                 setCurrentViewState(view);
+                if (typeof window !== 'undefined') {
+                    window.sessionStorage.setItem(PANEL_STORAGE_KEY, view.id);
+                }
             }
         },
         [registry],
@@ -307,32 +355,33 @@ export function PanelViewProvider({ children }: PanelViewProviderProps) {
         })
     }, [currentView, permissions, roles]);
 
-    // Suggest a view based on the current URL if no view is selected
+    // Switch panel automatically ONLY when the Inertia URL actually changes into a panel-specific route
+    // (/dashboard, /expert/*, /admin/*) or if the current view is no longer accessible to the user.
+    // Guarding with lastUrlRef prevents a manual dropdown panel switch from snapping back while the
+    // asynchronous Inertia visit to the new panel's route is still in flight.
     useEffect(() => {
-        const currentPath = page.url;
+        if (accessibleViews.length > 0 && !accessibleViews.some((v) => v.id === currentView.id)) {
+            setCurrentViewState(accessibleViews[0]);
+            if (typeof window !== 'undefined') {
+                window.sessionStorage.setItem(PANEL_STORAGE_KEY, accessibleViews[0].id);
+            }
+            return;
+        }
 
-        // Only suggest a view if we're on a page that might need a different view
-        const suggestedView = registry.findViewForUrl(currentPath);
+        if (page.url === lastUrlRef.current) {
+            return;
+        }
 
-        if (suggestedView && suggestedView.id !== currentView.id) {
-            // Check if the current view can also handle this URL
-            const currentViewCanHandleUrl = currentView.urlPatterns?.some((pattern) => {
-                if (pattern.endsWith('*')) {
-                    const prefix = pattern.slice(0, -1);
-                    return currentPath.startsWith(prefix);
-                }
-                return currentPath === pattern || currentPath.startsWith(`${pattern}/`);
-            });
+        lastUrlRef.current = page.url;
+        const suggestedView = registry.findViewForUrl(page.url);
 
-            // Only switch if the current view can't handle this URL
-            if (!currentViewCanHandleUrl) {
-                setCurrentViewState(suggestedView);
+        if (suggestedView && suggestedView.id !== currentView.id && accessibleViews.some((v) => v.id === suggestedView.id)) {
+            setCurrentViewState(suggestedView);
+            if (typeof window !== 'undefined') {
+                window.sessionStorage.setItem(PANEL_STORAGE_KEY, suggestedView.id);
             }
         }
-    }, [page.url, currentView, registry]);
-
-    // Get views that the user has permission to access
-    const accessibleViews = registry.getAccessibleViews(permissions, roles);
+    }, [page.url, currentView, accessibleViews, registry]);
 
     return (
         <PanelViewContext.Provider

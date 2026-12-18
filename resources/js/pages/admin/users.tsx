@@ -57,6 +57,25 @@ const breadcrumbs: BreadcrumbItem[] = [
   },
 ];
 
+function getTrustTierBadge(score: number): { label: string; className: string } {
+  if (score >= 75) {
+    return {
+      label: 'Trusted',
+      className: 'border-emerald-500/30 bg-emerald-500/15 text-emerald-700 dark:text-emerald-300',
+    };
+  }
+  if (score >= 30) {
+    return {
+      label: 'Partially Trusted',
+      className: 'border-amber-500/30 bg-amber-500/15 text-amber-700 dark:text-amber-300',
+    };
+  }
+  return {
+    label: 'Untrusted',
+    className: 'border-slate-400/40 bg-slate-500/10 text-slate-700 dark:text-slate-300',
+  };
+}
+
 export default function Users({ users, roles, filters }: UsersPageProps) {
   const { hasPermissions } = usePermissions();
   const [isCreateDialogOpen, setIsCreateDialogOpen] = useState(false);
@@ -77,6 +96,7 @@ export default function Users({ users, roles, filters }: UsersPageProps) {
     password: '',
     password_confirmation: '',
     step_length: 75,
+    trust_level: 0,
     roles: [] as string[],
   });
 
@@ -88,6 +108,7 @@ export default function Users({ users, roles, filters }: UsersPageProps) {
     password: '',
     password_confirmation: '',
     step_length: 75,
+    trust_level: 0,
     roles: [] as string[],
   });
 
@@ -101,7 +122,6 @@ export default function Users({ users, roles, filters }: UsersPageProps) {
         // Mark the form for reset when dialog closes
         setShouldResetCreateForm(true);
         setIsCreateDialogOpen(false);
-        toast.success('User created successfully');
         router.flushAll(); // Clear prefetch cache to ensure fresh data on next visit
       },
       onError: (errors) => {
@@ -120,7 +140,6 @@ export default function Users({ users, roles, filters }: UsersPageProps) {
         setShouldResetEditForm(true);
         setIsEditDialogOpen(false);
         setEditingUser(null);
-        toast.success('User updated successfully');
         router.flushAll(); // Clear prefetch cache to ensure fresh data on next visit
       },
       onError: (errors) => {
@@ -136,7 +155,6 @@ export default function Users({ users, roles, filters }: UsersPageProps) {
       onSuccess: () => {
         setIsDeleteDialogOpen(false);
         setDeletingUser(null);
-        toast.success('User deleted successfully');
         router.flushAll(); // Clear prefetch cache to ensure fresh data on next visit
       },
       onError: (errors) => {
@@ -155,6 +173,7 @@ export default function Users({ users, roles, filters }: UsersPageProps) {
       password: '',
       password_confirmation: '',
       step_length: user.step_length,
+      trust_level: typeof user.trust_level === 'number' ? user.trust_level : 0,
       roles: user.roles?.map(role => role.name) ?? [],
     });
     setIsEditDialogOpen(true);
@@ -381,6 +400,7 @@ export default function Users({ users, roles, filters }: UsersPageProps) {
                 <TableHead>Name</TableHead>
                 <TableHead>Email</TableHead>
                 <TableHead>Email Verified</TableHead>
+                <TableHead>Trust Level</TableHead>
                 <TableHead>Roles</TableHead>
                 <TableHead>Registered At</TableHead>
                 <TableHead>Updated At</TableHead>
@@ -390,12 +410,15 @@ export default function Users({ users, roles, filters }: UsersPageProps) {
             <TableBody>
               {users.data.length === 0 ? (
                 <TableRow>
-                  <TableCell colSpan={8} className="text-center py-8">
+                  <TableCell colSpan={9} className="text-center py-8">
                     No users found
                   </TableCell>
                 </TableRow>
               ) : (
-                users.data.map((user) => (
+                users.data.map((user) => {
+                  const trustScore = typeof user.trust_level === 'number' ? user.trust_level : 0;
+                  const trustBadge = getTrustTierBadge(trustScore);
+                  return (
                   <TableRow key={user.id}>
                     <TableCell>{user.username}</TableCell>
                     <TableCell>{`${user.first_name} ${user.last_name}`}</TableCell>
@@ -403,6 +426,11 @@ export default function Users({ users, roles, filters }: UsersPageProps) {
                     <TableCell>
                       <Badge variant={user.email_verified_at ? "default" : "secondary"}>
                         {user.email_verified_at ? "Verified" : "Not Verified"}
+                      </Badge>
+                    </TableCell>
+                    <TableCell>
+                      <Badge variant="outline" className={trustBadge.className}>
+                        {trustScore} · {trustBadge.label}
                       </Badge>
                     </TableCell>
                     <TableCell>
@@ -451,7 +479,8 @@ export default function Users({ users, roles, filters }: UsersPageProps) {
                       </div>
                     </TableCell>
                   </TableRow>
-                ))
+                  );
+                })
               )}
             </TableBody>
           </Table>
@@ -569,6 +598,24 @@ export default function Users({ users, roles, filters }: UsersPageProps) {
                   )}
                 </div>
                 <div className="grid gap-2">
+                  <label htmlFor="edit-trust_level">Trust Level (0–100)</label>
+                  <Input
+                    id="edit-trust_level"
+                    type="number"
+                    min="0"
+                    max="100"
+                    value={editForm.data.trust_level}
+                    onChange={(e) => editForm.setData('trust_level', Number.isNaN(parseInt(e.target.value)) ? 0 : parseInt(e.target.value))}
+                    className={editForm.errors.trust_level ? 'border-red-500' : ''}
+                  />
+                  <p className="text-xs text-muted-foreground">
+                    Automatically updates the display tier (0–29 Untrusted · 30–74 Partially Trusted · 75–100 Trusted).
+                  </p>
+                  {editForm.errors.trust_level && (
+                    <p className="text-sm text-red-500">{editForm.errors.trust_level}</p>
+                  )}
+                </div>
+                <div className="grid gap-2">
                   <label>Roles</label>
                   <div className="border rounded-md p-3 space-y-2 max-h-40 overflow-y-auto">
                     {roles.map((role) => (
@@ -667,6 +714,20 @@ export default function Users({ users, roles, filters }: UsersPageProps) {
                   <h3 className="font-medium">Email Verified</h3>
                   <p>{viewingUser?.email_verified_at ? "Yes" : "No"}</p>
                 </div>
+              </div>
+              <div>
+                <h3 className="font-medium">Trust Level</h3>
+                {viewingUser && (() => {
+                  const score = typeof viewingUser.trust_level === 'number' ? viewingUser.trust_level : 0;
+                  const badge = getTrustTierBadge(score);
+                  return (
+                    <div className="mt-1">
+                      <Badge variant="outline" className={badge.className}>
+                        {score} / 100 · {badge.label}
+                      </Badge>
+                    </div>
+                  );
+                })()}
               </div>
               <div>
                 <h3 className="font-medium">Roles</h3>

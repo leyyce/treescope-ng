@@ -18,4 +18,7 @@ Route::middleware(['auth', 'verified'])->prefix('trees')->name('trees.')->group(
     Route::patch('/{tree}/measurements/{treeMeasurement}/override', [TreeMeasurementController::class, 'override'])
         ->scopeBindings()
         ->name('measurements.override');
+    Route::get('/{tree}/measurements/{treeMeasurement}/audit', [TreeMeasurementController::class, 'audit'])
+        ->scopeBindings()
+        ->name('measurements.audit');
 });

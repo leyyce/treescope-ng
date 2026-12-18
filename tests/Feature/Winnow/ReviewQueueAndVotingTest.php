@@ -121,26 +121,29 @@ test('review queue passes exact reviewer params to Winnow, hydrates measurements
             'total' => 2,
             'page' => 2,
             'per_page' => 10,
+            'available_tiers' => ['community_review', 'peer_review'],
         ], 200),
     ]);
 
     $this->actingAs($reviewer)
-        ->get('/reviews?page=2&per_page=10')
+        ->get('/reviews?page=2&per_page=10&review_tier=peer_review')
         ->assertOk()
         ->assertInertia(fn (Assert $page) => $page
             ->component('reviews/index')
             ->where('serviceUnavailable', false)
             ->where('reviewerContext.trust_level', 55)
             ->where('reviewerContext.winnow_role', 'citizen')
-            ->where('pagination.total', 2)
-            ->where('pagination.page', 2)
-            ->where('pagination.per_page', 10)
-            ->has('tasks', 1)
-            ->where('tasks.0.submission_id', $measurement->winnow_submission_id)
-            ->where('tasks.0.measurement.id', $measurement->id)
-            ->where('tasks.0.measurement.tree.tree_species.name', 'Gemeine Fichte')
-            ->where('tasks.0.current_user_vote.vote', 'approve')
-            ->has('tasks.0.measurement.tree_photos', 2)
+            ->where('selectedTier', 'peer_review')
+            ->where('availableTiers', ['community_review', 'peer_review'])
+            ->where('tasks.total', 2)
+            ->where('tasks.current_page', 2)
+            ->where('tasks.per_page', 10)
+            ->has('tasks.data', 1)
+            ->where('tasks.data.0.submission_id', $measurement->winnow_submission_id)
+            ->where('tasks.data.0.measurement.id', $measurement->id)
+            ->where('tasks.data.0.measurement.tree.tree_species.name', 'Gemeine Fichte')
+            ->where('tasks.data.0.current_user_vote.vote', 'approve')
+            ->has('tasks.data.0.measurement.tree_photos', 2)
         );
 
     Http::assertSent(function (Request $request) use ($reviewer) {
@@ -154,7 +157,8 @@ test('review queue passes exact reviewer params to Winnow, hydrates measurements
             && $query['user_id'] === $reviewer->id
             && $query['entity_type'] === 'tree'
             && $query['page'] === '2'
-            && $query['per_page'] === '10';
+            && $query['per_page'] === '10'
+            && $query['review_tier'] === 'peer_review';
     });
 });
 
@@ -179,7 +183,8 @@ test('review queue renders empty state cleanly for low-trust citizens and pure a
             ->component('reviews/index')
             ->where('serviceUnavailable', false)
             ->where('reviewerContext.winnow_role', 'guest')
-            ->has('tasks', 0)
+            ->has('tasks.data', 0)
+            ->where('availableTiers', [])
         );
 });
 
@@ -197,7 +202,8 @@ test('review queue degrades gracefully when Winnow is unavailable', function () 
         ->assertInertia(fn (Assert $page) => $page
             ->component('reviews/index')
             ->where('serviceUnavailable', true)
-            ->has('tasks', 0)
+            ->has('tasks.data', 0)
+            ->where('availableTiers', [])
         );
 });
 

@@ -82,6 +82,8 @@ class WinnowClient
     /**
      * Fetch review tasks available for the requesting reviewer (`GET /api/v1/tasks/available`).
      *
+     * @param  list<string>|null  $measurementIds
+     *
      * @throws WinnowAuthenticationException
      * @throws WinnowAuthorizationException
      * @throws WinnowValidationException
@@ -96,6 +98,9 @@ class WinnowClient
         int $page = 1,
         int $perPage = 20,
         ?string $projectSlug = null,
+        ?string $entityId = null,
+        ?array $measurementIds = null,
+        ?string $reviewTier = null,
     ): TaskList {
         $query = [
             'project_slug' => $this->projectSlug($projectSlug),
@@ -113,7 +118,30 @@ class WinnowClient
             $query['entity_type'] = $entityType;
         }
 
-        $response = $this->send(fn (): Response => $this->authenticatedRequest()->get('/api/v1/tasks/available', $query));
+        if ($entityId !== null && $entityId !== '') {
+            $query['entity_id'] = $entityId;
+        }
+
+        if ($reviewTier !== null && $reviewTier !== '') {
+            $query['review_tier'] = $reviewTier;
+        }
+
+        // Serialize query parameters manually so repeated `measurement_id` values follow FastAPI's
+        // `?measurement_id=u1&measurement_id=u2` convention rather than PHP's `measurement_id[0]=...`.
+        $queryParts = [];
+        foreach ($query as $key => $value) {
+            $queryParts[] = rawurlencode($key).'='.rawurlencode((string) $value);
+        }
+
+        if ($measurementIds !== null && $measurementIds !== []) {
+            foreach (array_values(array_unique($measurementIds)) as $measurementId) {
+                $queryParts[] = 'measurement_id='.rawurlencode($measurementId);
+            }
+        }
+
+        $uri = '/api/v1/tasks/available?'.implode('&', $queryParts);
+
+        $response = $this->send(fn (): Response => $this->authenticatedRequest()->get($uri));
 
         return TaskList::fromArray($this->decodeJsonArray($response));
     }

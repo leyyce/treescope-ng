@@ -1,10 +1,11 @@
+import { InertiaPaginator } from '@/components/inertia_paginator';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Textarea } from '@/components/ui/textarea';
 import AppLayout from '@/layouts/app-layout';
-import type { BreadcrumbItem, ReviewerContext, ReviewPagination, ReviewTask } from '@/types';
+import type { BreadcrumbItem, Paginator, ReviewerContext, ReviewTask } from '@/types';
 import { Head, Link, router } from '@inertiajs/react';
 import {
     AlertTriangle,
@@ -24,8 +25,9 @@ import {
 import { useState } from 'react';
 
 interface ReviewQueueProps {
-    tasks: ReviewTask[];
-    pagination: ReviewPagination;
+    tasks: Paginator<ReviewTask>;
+    availableTiers: string[];
+    selectedTier: string | null;
     reviewerContext: ReviewerContext;
     serviceUnavailable: boolean;
 }
@@ -44,7 +46,7 @@ function formatTierLabel(tier: string): string {
         .join(' ');
 }
 
-function ReviewTaskCard({ task }: { task: ReviewTask }) {
+function ReviewTaskCard({ task, canAccessQaView = false }: { task: ReviewTask; canAccessQaView?: boolean }) {
     const [photoIndex, setPhotoIndex] = useState(0);
     const [note, setNote] = useState(task.current_user_vote?.note ?? '');
     const [submittingVote, setSubmittingVote] = useState<'approve' | 'reject' | null>(null);
@@ -161,7 +163,7 @@ function ReviewTaskCard({ task }: { task: ReviewTask }) {
                         Distance: {measurement.step_length_measured ? 'Physically measured' : 'Estimated'}
                     </span>
                     <Link
-                        href={`/trees/${task.entity_id}`}
+                        href={canAccessQaView ? `/trees/${task.entity_id}?view=qa` : `/trees/${task.entity_id}`}
                         className="inline-flex items-center gap-1 font-medium text-primary hover:underline"
                     >
                         View Tree
@@ -248,13 +250,20 @@ function ReviewTaskCard({ task }: { task: ReviewTask }) {
     );
 }
 
-export default function ReviewQueue({ tasks, pagination, reviewerContext, serviceUnavailable }: ReviewQueueProps) {
-    const goToPage = (targetPage: number) => {
-        router.get(
-            '/reviews',
-            { page: targetPage, per_page: pagination.per_page },
-            { preserveScroll: false },
-        );
+export default function ReviewQueue({ tasks, availableTiers, selectedTier, reviewerContext, serviceUnavailable }: ReviewQueueProps) {
+    const handleTierChange = (tier: string | null) => {
+        const params: Record<string, string | number> = {
+            per_page: tasks.per_page,
+        };
+        if (tier !== null) {
+            params.review_tier = tier;
+        }
+
+        router.get('/reviews', params, {
+            preserveState: true,
+            preserveScroll: true,
+            only: ['tasks', 'availableTiers', 'selectedTier'],
+        });
     };
 
     return (
@@ -279,11 +288,44 @@ export default function ReviewQueue({ tasks, pagination, reviewerContext, servic
                                 Trust: {reviewerContext.trust_level} ({reviewerContext.trust_tier})
                             </span>
                         </Badge>
-                        <Badge variant="secondary" className="px-2.5 py-1 text-xs capitalize">
-                            Role: {reviewerContext.winnow_role}
-                        </Badge>
+                        {reviewerContext.is_admin_override_only ? (
+                            <Badge variant="secondary" className="px-2.5 py-1 text-xs">
+                                {reviewerContext.display_role || 'Admin'} · Override-only
+                            </Badge>
+                        ) : (
+                            <Badge variant="secondary" className="px-2.5 py-1 text-xs capitalize">
+                                Role: {reviewerContext.display_role || reviewerContext.winnow_role}
+                            </Badge>
+                        )}
                     </div>
                 </div>
+
+                {!serviceUnavailable && availableTiers.length > 0 && (
+                    <div className="flex flex-wrap items-center gap-2">
+                        <span className="text-xs font-medium text-muted-foreground">Filter by review tier:</span>
+                        <Button
+                            type="button"
+                            size="sm"
+                            variant={selectedTier === null ? 'default' : 'outline'}
+                            className="h-7 px-2.5 text-xs"
+                            onClick={() => handleTierChange(null)}
+                        >
+                            All Eligible
+                        </Button>
+                        {availableTiers.map((tier) => (
+                            <Button
+                                key={tier}
+                                type="button"
+                                size="sm"
+                                variant={selectedTier === tier ? 'default' : 'outline'}
+                                className="h-7 px-2.5 text-xs"
+                                onClick={() => handleTierChange(tier)}
+                            >
+                                {formatTierLabel(tier)}
+                            </Button>
+                        ))}
+                    </div>
+                )}
 
                 {serviceUnavailable ? (
                     <Alert variant="destructive">
@@ -299,68 +341,106 @@ export default function ReviewQueue({ tasks, pagination, reviewerContext, servic
                             </Button>
                         </AlertDescription>
                     </Alert>
-                ) : tasks.length === 0 ? (
+                ) : tasks.data.length === 0 ? (
                     <Card>
                         <CardHeader>
-                            <CardTitle className="text-lg">No eligible review tasks right now</CardTitle>
+                            <CardTitle className="text-lg">
+                                {selectedTier !== null
+                                    ? `No eligible tasks in ${formatTierLabel(selectedTier)}`
+                                    : reviewerContext.is_admin_override_only
+                                      ? 'Community voting is disabled for pure Admin accounts'
+                                      : 'No eligible review tasks right now'}
+                            </CardTitle>
                             <CardDescription>
-                                Winnow currently has no pending submissions eligible for your account (Trust Level:{' '}
-                                <strong>{reviewerContext.trust_level}</strong>, mapped role: <strong>{reviewerContext.winnow_role}</strong>).
+                                {reviewerContext.is_admin_override_only ? (
+                                    <>
+                                        Your account (<strong>{reviewerContext.display_role || 'Admin'}</strong>) uses administrative
+                                        overrides rather than regular peer voting.
+                                    </>
+                                ) : (
+                                    <>
+                                        Winnow currently has no pending submissions eligible for your account (Trust Level:{' '}
+                                        <strong>{reviewerContext.trust_level}</strong> · {reviewerContext.trust_tier}, Role:{' '}
+                                        <strong>{reviewerContext.display_role || reviewerContext.winnow_role}</strong>).
+                                    </>
+                                )}
                             </CardDescription>
                         </CardHeader>
-                        <CardContent className="text-sm text-muted-foreground">
-                            {reviewerContext.winnow_role === 'guest' ? (
+                        <CardContent className="space-y-4 text-sm text-muted-foreground">
+                            {reviewerContext.is_admin_override_only ? (
                                 <p>
-                                    Accounts mapped to the <strong>guest</strong> role cannot participate in regular community voting.
-                                    Administrators can override individual submissions directly on a tree&apos;s detail page.
+                                    To approve, reject, or void any measurement — including already finalized submissions — open a tree
+                                    from the <strong>Tree Map</strong> and use the <strong>Admin Override</strong> action. If you also
+                                    want to participate in regular community voting, assign the <strong>Expert</strong> or{' '}
+                                    <strong>User</strong> role to your account.
                                 </p>
+                            ) : reviewerContext.winnow_role === 'guest' ? (
+                                <p>
+                                    Your current role does not participate in community voting. Contact an administrator if you should be
+                                    granted the <strong>User</strong> or <strong>Expert</strong> role.
+                                </p>
+                            ) : reviewerContext.trust_level < (reviewerContext.peer_review_min_trust ?? 30) ? (
+                                <div className="space-y-2">
+                                    <p>
+                                        New contributors build reputation before reviewing others. Submit accurate tree measurements on the
+                                        Tree Map — once your measurements are approved and your trust level reaches{' '}
+                                        <strong>{reviewerContext.peer_review_min_trust ?? 30}</strong> (Partially Trusted), eligible
+                                        community review tasks will automatically appear here.
+                                    </p>
+                                    <div className="h-2 w-full max-w-md overflow-hidden rounded-full bg-muted">
+                                        <div
+                                            className="h-full bg-emerald-600 transition-all"
+                                            style={{
+                                                width: `${Math.min(
+                                                    100,
+                                                    Math.round(
+                                                        (reviewerContext.trust_level / (reviewerContext.peer_review_min_trust ?? 30)) * 100,
+                                                    ),
+                                                )}%`,
+                                            }}
+                                        />
+                                    </div>
+                                </div>
                             ) : (
                                 <p>
-                                    Your own submissions are automatically excluded to prevent self-review. As more measurements are
-                                    submitted — or as your trust level grows through approved contributions — new review tasks will
-                                    appear here.
+                                    All eligible pending measurements have been reviewed, or the remaining open items were submitted by
+                                    you (self-review is automatically excluded).
                                 </p>
                             )}
+                            <div className="flex flex-wrap gap-2">
+                                {selectedTier !== null && (
+                                    <Button type="button" size="sm" onClick={() => handleTierChange(null)}>
+                                        Show All Eligible Tiers
+                                    </Button>
+                                )}
+                                <Button asChild variant="outline" size="sm">
+                                    <Link href={reviewerContext.is_admin_override_only ? '/tree-map?mode=qa' : '/tree-map'}>
+                                        Open Tree Map
+                                    </Link>
+                                </Button>
+                            </div>
                         </CardContent>
                     </Card>
                 ) : (
-                    <>
+                    <div id="review-queue-list" className="space-y-4">
                         <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
-                            {tasks.map((task) => (
-                                <ReviewTaskCard key={task.submission_id} task={task} />
+                            {tasks.data.map((task) => (
+                                <ReviewTaskCard
+                                    key={task.submission_id}
+                                    task={task}
+                                    canAccessQaView={reviewerContext.can_access_qa_view ?? false}
+                                />
                             ))}
                         </div>
 
-                        {pagination.last_page > 1 && (
-                            <div className="flex items-center justify-between border-t pt-4">
-                                <p className="text-sm text-muted-foreground">
-                                    Page {pagination.page} of {pagination.last_page} ({pagination.total} total tasks)
-                                </p>
-                                <div className="flex items-center gap-2">
-                                    <Button
-                                        type="button"
-                                        variant="outline"
-                                        size="sm"
-                                        disabled={pagination.page <= 1}
-                                        onClick={() => goToPage(pagination.page - 1)}
-                                    >
-                                        <ChevronLeft className="mr-1 h-4 w-4" />
-                                        Previous
-                                    </Button>
-                                    <Button
-                                        type="button"
-                                        variant="outline"
-                                        size="sm"
-                                        disabled={pagination.page >= pagination.last_page}
-                                        onClick={() => goToPage(pagination.page + 1)}
-                                    >
-                                        Next
-                                        <ChevronRight className="ml-1 h-4 w-4" />
-                                    </Button>
-                                </div>
-                            </div>
+                        {tasks.total > 0 && (
+                            <InertiaPaginator
+                                paginator={tasks}
+                                only={['tasks', 'availableTiers', 'selectedTier']}
+                                scrollTarget="review-queue-list"
+                            />
                         )}
-                    </>
+                    </div>
                 )}
             </div>
         </AppLayout>

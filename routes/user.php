@@ -1,17 +1,16 @@
 <?php
 
-use App\Models\Tree;
+use App\Http\Controllers\TreeController;
+use App\Http\Controllers\UserDashboardController;
 use Illuminate\Support\Facades\Route;
-use Inertia\Inertia;
 
 Route::middleware(['auth', 'verified', 'permission:access user panel'])->name('user.')->group(function () {
-    Route::get('dashboard', function () {
-        return Inertia::render('user/dashboard');
-    })->name('dashboard')->middleware(['permission:view user dashboard']);;
-
-    Route::get('/tree-map', function () {
-        return Inertia::render('user/map-view', [
-            'trees' => Tree::with(['treeSpecies', 'treeCondition', 'treeMeasurements', 'user:id,username'])->get()
-        ]);
-    })->name('map-view')->middleware(['permission:view tree map']);
+    Route::get('dashboard', [UserDashboardController::class, 'index'])
+        ->name('dashboard')
+        ->middleware(['permission:view user dashboard']);
 });
+
+// Accessible from User, Expert, and Admin panels without requiring `access user panel`
+Route::middleware(['auth', 'verified', 'permission:view tree map'])
+    ->get('/tree-map', [TreeController::class, 'map'])
+    ->name('user.map-view');

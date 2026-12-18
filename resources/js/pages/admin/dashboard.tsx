@@ -40,6 +40,7 @@ interface DashboardProps {
 }
 
 export default function Dashboard({ userStats, roleDistribution, recentUsers, systemActivity }: DashboardProps) {
+    const engagementPercent = userStats.totalUsers > 0 ? Math.round((userStats.activeUsers / userStats.totalUsers) * 100) : 0;
 
     return (
         <AppLayout breadcrumbs={breadcrumbs}>
@@ -93,11 +94,11 @@ export default function Dashboard({ userStats, roleDistribution, recentUsers, sy
                             <div className="mt-4 h-1 w-full bg-gray-200 rounded-full overflow-hidden">
                                 <div
                                     className="bg-green-500 h-1"
-                                    style={{ width: `${(userStats.activeUsers / userStats.totalUsers) * 100}%` }}
+                                    style={{ width: `${engagementPercent}%` }}
                                 ></div>
                             </div>
                             <p className="text-xs text-muted-foreground mt-1">
-                                {Math.round((userStats.activeUsers / userStats.totalUsers) * 100)}% user engagement
+                                {engagementPercent}% user engagement
                             </p>
                         </CardContent>
                     </Card>

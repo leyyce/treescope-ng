@@ -9,6 +9,10 @@ use App\Http\Requests\UpdateTreeMeasurementRequest;
 use App\Models\Tree;
 use App\Models\TreeMeasurement;
 use App\Models\TreePhoto;
+use App\Models\User;
+use App\Services\Winnow\DTOs\ActiveVote;
+use App\Services\Winnow\DTOs\RequiredValidation;
+use App\Services\Winnow\DTOs\RuleBreakdown;
 use App\Services\Winnow\Enums\OverrideDecision;
 use App\Services\Winnow\Exceptions\WinnowConflictException;
 use App\Services\Winnow\Exceptions\WinnowException;
@@ -17,7 +21,9 @@ use App\Services\Winnow\Exceptions\WinnowUnavailableException;
 use App\Services\Winnow\Exceptions\WinnowValidationException;
 use App\Services\Winnow\MeasurementSubmissionService;
 use App\Services\Winnow\WinnowClient;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Log;
@@ -286,8 +292,118 @@ class TreeMeasurementController extends Controller
             'validation_status' => $result->status,
         ])->save();
 
-        return redirect()->route('trees.show', $tree->id)
+        $referer = (string) $request->headers->get('referer', '');
+        $routeParams = str_contains($referer, 'view=qa')
+            ? ['tree' => $tree->id, 'view' => 'qa']
+            : ['tree' => $tree->id];
+
+        return redirect()->route('trees.show', $routeParams)
             ->with('success', "Admin override applied: measurement status set to {$result->status->value}.");
+    }
+
+    /**
+     * Fetch on-demand Winnow scoring breakdown and vote/override audit history for a measurement.
+     */
+    public function audit(
+        Request $request,
+        Tree $tree,
+        TreeMeasurement $treeMeasurement,
+        WinnowClient $winnowClient,
+    ): JsonResponse {
+        $user = $request->user();
+        $canViewAudit = $user !== null
+            && ($user->hasAnyRole(['Expert', 'Admin', 'Super Admin']) || $treeMeasurement->user_id === $user->id);
+
+        if (! $canViewAudit) {
+            abort(403, 'You are not authorized to inspect this measurement audit trail.');
+        }
+
+        if ($treeMeasurement->winnow_submission_id === null || $treeMeasurement->validation_status === ValidationStatus::Unsubmitted) {
+            return response()->json([
+                'message' => 'This measurement has not been submitted to the validation service yet.',
+            ], 404);
+        }
+
+        try {
+            $result = $winnowClient->getResult((string) $treeMeasurement->winnow_submission_id);
+        } catch (WinnowNotFoundException) {
+            return response()->json([
+                'message' => 'Validation record could not be found in Winnow.',
+            ], 404);
+        } catch (WinnowUnavailableException $exception) {
+            Log::warning('Winnow unavailable while loading measurement audit details.', [
+                'measurement_id' => $treeMeasurement->id,
+                'submission_id' => $treeMeasurement->winnow_submission_id,
+                'error' => $exception->getMessage(),
+            ]);
+
+            return response()->json([
+                'message' => 'The validation service is temporarily unavailable. Please try again later.',
+            ], 503);
+        } catch (WinnowException $exception) {
+            Log::error('Unexpected Winnow error while loading measurement audit details.', [
+                'measurement_id' => $treeMeasurement->id,
+                'submission_id' => $treeMeasurement->winnow_submission_id,
+                'status_code' => $exception->statusCode,
+                'error' => $exception->getMessage(),
+            ]);
+
+            return response()->json([
+                'message' => 'Unable to load validation audit details right now.',
+            ], 502);
+        }
+
+        $voterIds = array_values(array_unique(array_map(
+            static fn (ActiveVote $vote): string => $vote->userId,
+            $result->votes,
+        )));
+
+        $usernamesById = $voterIds === []
+            ? []
+            : User::query()->whereIn('id', $voterIds)->pluck('username', 'id')->all();
+
+        return response()->json([
+            'submission_id' => $result->submissionId,
+            'status' => $result->status->value,
+            'confidence_score' => $result->confidenceScore,
+            'trust_delta' => $result->trustDelta,
+            'supersede_reason' => $result->supersedeReason,
+            'created_at' => $result->createdAt,
+            'thresholds' => [
+                'auto_approve_min' => $result->thresholds->autoApproveMin,
+                'manual_review_min' => $result->thresholds->manualReviewMin,
+            ],
+            'breakdown' => array_map(
+                static fn (RuleBreakdown $rule): array => [
+                    'rule' => $rule->rule,
+                    'weight' => $rule->weight,
+                    'score' => $rule->score,
+                    'weighted_score' => $rule->weightedScore,
+                    'details' => $rule->details,
+                ],
+                $result->breakdown,
+            ),
+            'required_validations' => array_map(
+                static fn (RequiredValidation $tier): array => [
+                    'review_tier' => $tier->reviewTier,
+                    'threshold_score' => $tier->thresholdScore,
+                    'blocked_roles' => $tier->blockedRoles,
+                ],
+                $result->requiredValidations,
+            ),
+            'votes' => array_map(
+                static fn (ActiveVote $vote): array => [
+                    'user_id' => $vote->userId,
+                    'username' => $usernamesById[$vote->userId] ?? null,
+                    'user_role' => $vote->userRole,
+                    'vote' => $vote->vote,
+                    'is_override' => $vote->isOverride,
+                    'note' => $vote->note,
+                    'created_at' => $vote->createdAt,
+                ],
+                $result->votes,
+            ),
+        ]);
     }
 
     /**

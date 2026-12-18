@@ -83,9 +83,10 @@ export function InertiaPaginator<T>({ paginator, only = [], scrollTarget }: Pagi
         if (!isNaN(parsedValue) && parsedValue > 0) {
             setPerPage(parsedValue);
 
-            // Get the current URL and update the per_page parameter
+            // Get the current URL, update per_page, and reset to page 1 to avoid landing on an empty page
             const currentUrl = new URL(window.location.href);
             currentUrl.searchParams.set('per_page', parsedValue.toString());
+            currentUrl.searchParams.set('page', '1');
 
             const options = {
                 preserveState: true,
