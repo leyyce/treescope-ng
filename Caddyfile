@@ -22,6 +22,11 @@
         max_size {$CADDY_MAX_REQUEST_SIZE:210MB}
     }
 
+    # SECURITY: Block public access to internal-only Winnow webhook endpoint (Risk R12).
+    # Webhooks are accepted exclusively via the internal Docker listener on http://:8081.
+    @winnow_webhook path /api/webhooks/winnow /api/webhooks/winnow/*
+    respond @winnow_webhook 404
+
     # Serve static assets (like Vite build files) directly without hitting PHP
     file_server
 

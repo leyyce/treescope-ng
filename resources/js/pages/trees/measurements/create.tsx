@@ -295,7 +295,7 @@ export default function CreateTreeMeasurement({ tree, maxPhotoSizeMb = 20, maxPh
                                     <Switch
                                         id="step-length-measured"
                                         checked={data.step_length_measured}
-                                        onCheckedChange={(checked) => setData('step_length_measured', checked === true)}
+                                        onCheckedChange={(checked) => setData('step_length_measured', checked)}
                                     />
                                 </div>
                                 {errors.step_length_measured && <p className="mt-1 text-sm text-red-500">{errors.step_length_measured}</p>}
