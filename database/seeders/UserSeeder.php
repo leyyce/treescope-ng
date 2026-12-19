@@ -25,6 +25,16 @@ class UserSeeder extends Seeder
                 'roles' => ['Super Admin'],
             ],
             [
+                'username' => 'AdminUser',
+                'first_name' => 'Lukas',
+                'last_name' => 'Bergmann',
+                'email' => 'moderator@treescope.de',
+                'password' => 'password',
+                'step_length' => 76,
+                'trust_level' => 100,
+                'roles' => ['Admin'],
+            ],
+            [
                 'username' => 'ExpertUser',
                 'first_name' => 'Elena',
                 'last_name' => 'Forster',
@@ -78,17 +88,26 @@ class UserSeeder extends Seeder
             $user->syncRoles($account['roles']);
         }
 
-        // Additional varied community accounts with synced trust tiers
-        $extraTrustScores = [5, 18, 35, 62, 80];
+        // Additional Expert accounts for realistic multi-expert reference data & pagination
+        foreach ([78, 84, 92] as $expertTrust) {
+            $user = User::factory()->create(['step_length' => fake()->numberBetween(65, 85)]);
+            $user->forceFill(['trust_level' => $expertTrust]);
+            $user->syncTrustLevelFromScore();
+            $user->save();
+            $user->syncRoles(['Expert']);
+        }
+
+        // Additional varied community accounts across all three trust tiers (20 users)
+        $extraTrustScores = [0, 4, 8, 12, 15, 19, 24, 28, 32, 38, 44, 49, 53, 58, 63, 69, 73, 77, 82, 88];
         foreach ($extraTrustScores as $trustScore) {
-            $user = User::factory()->create();
+            $user = User::factory()->create(['step_length' => fake()->numberBetween(60, 90)]);
             $user->forceFill(['trust_level' => $trustScore]);
             $user->syncTrustLevelFromScore();
             $user->save();
             $user->syncRoles(['User']);
         }
 
-        User::factory(2)->unverified()->create()->each(function (User $user): void {
+        User::factory(2)->unverified()->create(['step_length' => 72])->each(function (User $user): void {
             $user->forceFill(['trust_level' => 0]);
             $user->syncTrustLevelFromScore();
             $user->save();

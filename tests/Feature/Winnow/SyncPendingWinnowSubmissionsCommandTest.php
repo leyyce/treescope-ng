@@ -303,7 +303,16 @@ test('demo seeders run completely offline and create staged unsubmitted measurem
 
     $measurements = TreeMeasurement::with('treePhotos')->orderBy('created_at', 'asc')->get();
 
-    expect($measurements->count())->toBe(20);
+    expect(User::count())->toBeGreaterThanOrEqual(25)
+        ->and(Tree::count())->toBe(45)
+        ->and($measurements->count())->toBeGreaterThanOrEqual(140);
+
+    // Ensure at least one showcase Fulda tree has > 12 measurements for multi-page pagination
+    $maxPerTree = TreeMeasurement::selectRaw('tree_id, COUNT(*) as cnt')
+        ->groupBy('tree_id')
+        ->orderByDesc('cnt')
+        ->value('cnt');
+    expect((int) $maxPerTree)->toBeGreaterThanOrEqual(15);
 
     foreach ($measurements as $measurement) {
         $paths = $measurement->treePhotos->pluck('path')->all();

@@ -5,6 +5,7 @@ namespace Database\Seeders;
 use App\Models\TreeMeasurement;
 use App\Models\TreePhoto;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Str;
 
 class TreePhotoSeeder extends Seeder
 {
@@ -39,6 +40,9 @@ class TreePhotoSeeder extends Seeder
             ->orderBy('id', 'asc')
             ->get();
 
+        $now = now()->toDateTimeString();
+        $rows = [];
+
         foreach ($measurements as $index => $measurement) {
             if ($measurement->tree_photos_count >= 2) {
                 continue;
@@ -50,13 +54,20 @@ class TreePhotoSeeder extends Seeder
             for ($i = 0; $i < $photosToCreate; $i++) {
                 $path = $examplePaths[($startOffset + $i) % $pathCount];
 
-                TreePhoto::create([
+                $rows[] = [
+                    'id' => (string) Str::uuid(),
                     'tree_measurement_id' => $measurement->id,
                     'user_id' => $measurement->user_id,
                     'path' => $path,
                     'note' => $i === 0 ? $photoNotes[0] : ($i === 1 ? $photoNotes[1] : $photoNotes[2]),
-                ]);
+                    'created_at' => $now,
+                    'updated_at' => $now,
+                ];
             }
+        }
+
+        foreach (array_chunk($rows, 200) as $chunk) {
+            TreePhoto::insert($chunk);
         }
     }
 }
