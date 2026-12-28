@@ -4,6 +4,7 @@ namespace App\Observers;
 
 use App\Models\Role;
 use App\Models\User;
+use Illuminate\Support\Facades\Log;
 
 class UserObserver
 {
@@ -15,12 +16,15 @@ class UserObserver
      */
     public function created(User $user): void
     {
-        $defaultRole = Role::whereName('User')->first();
+        // Prüfen, ob die Rolle existiert (genau wie in deinem alten Code)
+        $defaultRole = Role::where('name', 'User')->first();
 
         if ($defaultRole) {
-            $user->roles()->attach($defaultRole); // Attach the default role
+            // Die elegante Spatie-Methode nutzen, statt attach()
+            $user->assignRole($defaultRole);
         } else {
-            \Log::warning('Default role "member" not found in the database. User ' . $user->id . ' was created without a default role.');
+            // Den Warnhinweis loggen, ohne dass die Registrierung abstürzt
+            Log::warning('Default role "User" not found in the database. User ' . $user->id . ' was created without a default role.');
         }
     }
 }

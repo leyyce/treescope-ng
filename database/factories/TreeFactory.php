@@ -2,6 +2,7 @@
 
 namespace Database\Factories;
 
+use App\Models\Tree;
 use App\Models\TreeCondition;
 use App\Models\TreeLocationConfidence;
 use App\Models\TreeSpecies;
@@ -10,7 +11,7 @@ use Clickbar\Magellan\Data\Geometries\Point;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
- * @extends \Illuminate\Database\Eloquent\Factories\Factory<\App\Models\Tree>
+ * @extends Factory<Tree>
  */
 class TreeFactory extends Factory
 {
@@ -26,7 +27,7 @@ class TreeFactory extends Factory
             'tree_species_id' => TreeSpecies::inRandomOrder()->first() ?? TreeSpecies::factory()->create(),
             'tree_condition_id' => TreeCondition::inRandomOrder()->first() ?? TreeCondition::factory()->create(),
             'tree_location_confidence_id' => TreeLocationConfidence::inRandomOrder()->first() ?? TreeLocationConfidence::factory()->create(),
-            'location' => Point::makeGeodetic(fake()->longitude(), fake()->latitude()),
+            'location' => Point::makeGeodetic(fake()->latitude(), fake()->longitude()),
         ];
     }
 }

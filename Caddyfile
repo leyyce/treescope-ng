@@ -1,0 +1,49 @@
+{
+    # Tell Caddy to use the Octane Worker
+    frankenphp {
+        worker /app/public/frankenphp-worker.php
+    }
+    # Ensure PHP processes before static files
+    order php_server before file_server
+}
+
+# Caddy will automatically fetch an SSL cert and redirect HTTP to HTTPS for this host
+{$APP_HOST_NAME} {
+    root * /app/public
+
+    # Compress responses for better performance
+    encode zstd br gzip
+
+    # SECURITY: Enforce HSTS natively at the server edge!
+    header Strict-Transport-Security "max-age=31536000; includeSubDomains; preload"
+
+    # Allow up to MAX_PHOTOS_PER_MEASUREMENT x MAX_PHOTO_SIZE_MB (+ multipart overhead)
+    request_body {
+        max_size {$CADDY_MAX_REQUEST_SIZE:210MB}
+    }
+
+    # SECURITY: Block public access to internal-only Winnow webhook endpoint (Risk R12).
+    # Webhooks are accepted exclusively via the internal Docker listener on http://:8081.
+    @winnow_webhook path /api/webhooks/winnow /api/webhooks/winnow/*
+    respond @winnow_webhook 404
+
+    # Serve static assets (like Vite build files) directly without hitting PHP
+    file_server
+
+    # Send everything else to Laravel
+    php_server
+}
+
+# Internal-only HTTP listener for Docker-internal Winnow webhook delivery.
+# Port 8081 is NOT mapped to any host port and never redirects to HTTPS.
+http://:8081 {
+    root * /app/public
+
+    handle /api/webhooks/winnow {
+        php_server
+    }
+
+    handle {
+        respond 404
+    }
+}

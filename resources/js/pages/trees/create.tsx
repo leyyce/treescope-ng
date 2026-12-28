@@ -58,10 +58,10 @@ export default function AddTree({ treeSpecies, treeConditions, treeLocationConfi
         const lng = urlParams.get('lng');
 
         if (lat && lng) {
-            // Create GeoJSON point
+            // Create RFC 7946 GeoJSON point: [longitude, latitude]
             const geoJsonPoint = {
                 type: 'Point',
-                coordinates: [parseFloat(lat), parseFloat(lng)],
+                coordinates: [parseFloat(lng), parseFloat(lat)],
             };
 
             setData('location', JSON.stringify(geoJsonPoint));
@@ -90,8 +90,8 @@ export default function AddTree({ treeSpecies, treeConditions, treeLocationConfi
                                 {data.location ? (
                                     <div className="rounded-md border bg-muted/50 p-4" style={{ height: '400px' }}>
                                         <LocationDisplay
-                                            lat={JSON.parse(data.location).coordinates[0]}
-                                            lng={JSON.parse(data.location).coordinates[1]}
+                                            lat={JSON.parse(data.location).coordinates[1]}
+                                            lng={JSON.parse(data.location).coordinates[0]}
                                             customMarkerIcon={treeIcon}
                                         />
                                     </div>

@@ -2,6 +2,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { Switch } from '@/components/ui/switch';
 import { Textarea } from '@/components/ui/textarea';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
@@ -13,14 +14,17 @@ import React, { useEffect, useState } from 'react';
 
 interface CreateTreeMeasurementProps {
     tree: Tree;
+    maxPhotoSizeMb?: number;
+    maxPhotos?: number;
 }
 
-export default function CreateTreeMeasurement({ tree }: CreateTreeMeasurementProps) {
+export default function CreateTreeMeasurement({ tree, maxPhotoSizeMb = 20, maxPhotos = 10 }: CreateTreeMeasurementProps) {
+    const maxPhotoSizeBytes = maxPhotoSizeMb * 1024 * 1024;
     const [measurementType, setMeasurementType] = useState('diameter');
     const [trunkValue, setTrunkValue] = useState<string>('');
     const [photoFields, setPhotoFields] = useState([
-        { id: 0, file: null as File | null, note: '' },
-        { id: 1, file: null as File | null, note: '' },
+        { id: 0, file: null as File | null, fileError: null as string | null, note: '' },
+        { id: 1, file: null as File | null, fileError: null as string | null, note: '' },
     ]);
     const [nextPhotoId, setNextPhotoId] = useState(2);
 
@@ -29,6 +33,7 @@ export default function CreateTreeMeasurement({ tree }: CreateTreeMeasurementPro
         trunk_diameter: '',
         height: '',
         inclination: '',
+        step_length_measured: false,
         note: '',
         photos: [] as { file: File | null; note: string }[],
     });
@@ -80,8 +85,23 @@ export default function CreateTreeMeasurement({ tree }: CreateTreeMeasurementPro
         post(`/trees/${tree.id}/measurements`);
     };
 
-    const handleFileChange = (id: number, file: File | null) => {
-        setPhotoFields((prevFields) => prevFields.map((field) => (field.id === id ? { ...field, file } : field)));
+    const handleFileChange = (id: number, file: File | null, input?: HTMLInputElement) => {
+        if (file && file.size > maxPhotoSizeBytes) {
+            if (input) {
+                input.value = '';
+            }
+            const fileSizeMb = (file.size / (1024 * 1024)).toFixed(1);
+            setPhotoFields((prevFields) =>
+                prevFields.map((field) =>
+                    field.id === id
+                        ? { ...field, file: null, fileError: `File is too large (${fileSizeMb} MB). Maximum size is ${maxPhotoSizeMb} MB.` }
+                        : field,
+                ),
+            );
+            return;
+        }
+
+        setPhotoFields((prevFields) => prevFields.map((field) => (field.id === id ? { ...field, file, fileError: null } : field)));
     };
 
     const handleNoteChange = (id: number, note: string) => {
@@ -91,8 +111,8 @@ export default function CreateTreeMeasurement({ tree }: CreateTreeMeasurementPro
     };
 
     const addPhotoField = () => {
-        if (photoFields.length < 10) {
-            setPhotoFields([...photoFields, { id: nextPhotoId, file: null, note: '' }]);
+        if (photoFields.length < maxPhotos) {
+            setPhotoFields([...photoFields, { id: nextPhotoId, file: null, fileError: null, note: '' }]);
             setNextPhotoId(nextPhotoId + 1);
         }
     };
@@ -245,6 +265,42 @@ export default function CreateTreeMeasurement({ tree }: CreateTreeMeasurementPro
                                 {errors.inclination && <p className="mt-1 text-sm text-red-500">{errors.inclination}</p>}
                             </div>
 
+                            {/* Step Length Measured */}
+                            <div className="space-y-2">
+                                <div className="flex items-start justify-between gap-4 rounded-md border p-4">
+                                    <div className="space-y-1">
+                                        <Label htmlFor="step-length-measured" className="text-base">
+                                            Distance / Step Length Physically Measured
+                                            <TooltipProvider>
+                                                <Tooltip>
+                                                    <TooltipTrigger asChild>
+                                                        <Button type="button" variant="ghost" size="icon" className="ml-1 h-5 w-5">
+                                                            <HelpCircle className="h-4 w-4" />
+                                                        </Button>
+                                                    </TooltipTrigger>
+                                                    <TooltipContent>
+                                                        <p className="max-w-xs">
+                                                            Indicates whether your distance to the tree was physically measured (e.g., with a tape
+                                                            measure or calibrated step length) rather than roughly estimated.
+                                                        </p>
+                                                    </TooltipContent>
+                                                </Tooltip>
+                                            </TooltipProvider>
+                                        </Label>
+                                        <p className="text-sm text-muted-foreground">
+                                            Enable if you physically measured your step length or distance to the tree instead of estimating it.
+                                            Physically measured distances improve the measurement&apos;s confidence score.
+                                        </p>
+                                    </div>
+                                    <Switch
+                                        id="step-length-measured"
+                                        checked={data.step_length_measured}
+                                        onCheckedChange={(checked) => setData('step_length_measured', checked)}
+                                    />
+                                </div>
+                                {errors.step_length_measured && <p className="mt-1 text-sm text-red-500">{errors.step_length_measured}</p>}
+                            </div>
+
                             {/* Photos */}
                             <div className="space-y-4">
                                 <div className="flex items-center justify-between">
@@ -267,7 +323,7 @@ export default function CreateTreeMeasurement({ tree }: CreateTreeMeasurementPro
                                             </TooltipProvider>
                                         </Label>
                                         <p className="text-xs text-gray-500 mt-1">
-                                            {photoFields.length} of 10 photos maximum
+                                            {photoFields.length} of {maxPhotos} photos maximum (max. {maxPhotoSizeMb} MB per photo)
                                         </p>
                                     </div>
                                     <Button
@@ -275,7 +331,7 @@ export default function CreateTreeMeasurement({ tree }: CreateTreeMeasurementPro
                                         variant="outline"
                                         size="sm"
                                         onClick={addPhotoField}
-                                        disabled={photoFields.length >= 10}
+                                        disabled={photoFields.length >= maxPhotos}
                                         className="flex items-center"
                                     >
                                         <Plus className="mr-1 h-4 w-4" /> Add Photo
@@ -306,10 +362,19 @@ export default function CreateTreeMeasurement({ tree }: CreateTreeMeasurementPro
                                             accept="image/*"
                                             onChange={(e) => {
                                                 const file = e.target.files?.[0] || null;
-                                                handleFileChange(field.id, file);
+                                                handleFileChange(field.id, file, e.target);
                                             }}
-                                            className={errors.photos ? 'border-red-500' : ''}
+                                            className={
+                                                field.fileError || (errors as Record<string, string>)[`photos.${index}.file`] || errors.photos
+                                                    ? 'border-red-500'
+                                                    : ''
+                                            }
                                         />
+                                        {(field.fileError || (errors as Record<string, string>)[`photos.${index}.file`]) && (
+                                            <p className="mt-1 text-sm text-red-500">
+                                                {field.fileError || (errors as Record<string, string>)[`photos.${index}.file`]}
+                                            </p>
+                                        )}
                                         <Textarea
                                             placeholder="Optional note about this photo"
                                             value={field.note}
