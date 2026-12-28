@@ -13,13 +13,14 @@ class DatabaseSeeder extends Seeder
     public function run(): void
     {
         $this->call([
-            RoleSeeder::class,
+            RolesAndPermissionsSeeder::class,
             TrustLevelSeeder::class,
             UserSeeder::class,
-            TreeTypeSeeder::class,
-            HealthStatusSeeder::class,
+            TreeSpeciesSeeder::class,
+            TreeConditionSeeder::class,
+            TreeLocationConfidenceSeeder::class,
             TreeSeeder::class,
-            MeasurementSeeder::class,
+            TreeMeasurementSeeder::class,
             TreePhotoSeeder::class,
         ]);
     }
