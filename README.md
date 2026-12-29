@@ -223,7 +223,7 @@ The production target (`target: prod` in [`Dockerfile`](Dockerfile) via [`compos
    WINNOW_API_KEY=<production-winnow-api-key>
    WINNOW_PROJECT_SLUG=tree-app
    ```
-   > **Security note on `compose.yaml`:** In `compose.yaml`, either remove the `mailpit` service once real SMTP is configured, or bind its UI strictly to loopback (`127.0.0.1:8025:8025`) behind an SSH tunnel. Ensure the `worker` service mounts the same `treescope_pub:/app/storage/app/public` volume as `app` if queued jobs access uploaded photos.
+   > **Security note on `compose.yaml`:** `mailpit` is included for internal/VPN demo deployments (so testers can view verification emails without an external SMTP server). For public production deployments, remove the `mailpit` service once real SMTP is configured, or restrict port `8025` to loopback (`127.0.0.1:8025:8025`).
 
 2. **Ensure the shared internal network exists:**
    ```bash
@@ -244,7 +244,10 @@ The production target (`target: prod` in [`Dockerfile`](Dockerfile) via [`compos
    docker compose exec app php artisan db:seed --class=TreeConditionSeeder --force
    docker compose exec app php artisan db:seed --class=TreeLocationConfidenceSeeder --force
    ```
-   Then create your initial `Super Admin` account via `php artisan tinker` (or register and promote the user).
+   Then create your initial `Super Admin` account by registering through `/register` and promoting it via Tinker:
+   ```bash
+   docker compose exec app php artisan tinker --execute="App\Models\User::where('email', 'admin@example.org')->firstOrFail()->syncRoles(['Super Admin']);"
+   ```
 
 5. **Configure Winnow's webhook URL** for `tree-app` to:
    ```text

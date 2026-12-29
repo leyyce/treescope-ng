@@ -47,7 +47,7 @@ services:
     <<: *laravel-service
     command: php artisan queue:work --tries=3
     volumes:
-      - ./storage/app/public:/app/storage/app/public
+      - treescope_pub:/app/storage/app/public
     networks:
       - default
       - winnow-net
@@ -91,7 +91,7 @@ services:
       timeout: 5s
       retries: 5
 
-  # --- Mailpit (UI restricted to localhost via SSH Tunnel) ---
+  # --- Mailpit (demo/internal VPN mail capture; remove or bind 127.0.0.1:8025:8025 on public servers) ---
   mailpit:
     image: axllent/mailpit
     restart: unless-stopped
