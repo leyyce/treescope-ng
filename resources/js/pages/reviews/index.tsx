@@ -4,7 +4,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Textarea } from '@/components/ui/textarea';
-import { usePanelView } from '@/contexts/panel-view-context';
+import { PanelViewProvider, usePanelView } from '@/contexts/panel-view-context';
 import AppLayout from '@/layouts/app-layout';
 import type { BreadcrumbItem, Paginator, ReviewerContext, ReviewTask } from '@/types';
 import { Head, Link, router } from '@inertiajs/react';
@@ -251,7 +251,7 @@ function ReviewTaskCard({ task, openInQaView = false }: { task: ReviewTask; open
     );
 }
 
-export default function ReviewQueue({ tasks, availableTiers, selectedTier, reviewerContext, serviceUnavailable }: ReviewQueueProps) {
+function ReviewQueueContent({ tasks, availableTiers, selectedTier, reviewerContext, serviceUnavailable }: ReviewQueueProps) {
     const { currentView } = usePanelView();
     const openTreesInQaView = (reviewerContext.can_access_qa_view ?? false) && currentView.id !== 'user';
 
@@ -454,5 +454,13 @@ export default function ReviewQueue({ tasks, availableTiers, selectedTier, revie
                 )}
             </div>
         </AppLayout>
+    );
+}
+
+export default function ReviewQueue(props: ReviewQueueProps) {
+    return (
+        <PanelViewProvider>
+            <ReviewQueueContent {...props} />
+        </PanelViewProvider>
     );
 }

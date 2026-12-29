@@ -254,6 +254,15 @@ interface PanelViewProviderProps {
 const PANEL_STORAGE_KEY = 'treescope_active_panel_view';
 
 export function PanelViewProvider({ children }: PanelViewProviderProps) {
+    const existingContext = useContext(PanelViewContext);
+    if (existingContext !== undefined) {
+        return <>{children}</>;
+    }
+
+    return <PanelViewProviderInner>{children}</PanelViewProviderInner>;
+}
+
+function PanelViewProviderInner({ children }: PanelViewProviderProps) {
     const page = usePage();
     const { permissions, roles } = usePermissions();
     const [registry] = useState(() => new ViewRegistry(panelViews));

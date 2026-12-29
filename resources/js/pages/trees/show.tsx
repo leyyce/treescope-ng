@@ -27,7 +27,7 @@ import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
 import { ValidationStatusBadge } from '@/components/validation-status-badge';
-import { usePanelView } from '@/contexts/panel-view-context';
+import { PanelViewProvider, usePanelView } from '@/contexts/panel-view-context';
 import { usePermissions } from '@/hooks/use-permissions';
 import AppLayout from '@/layouts/app-layout';
 import type {
@@ -666,7 +666,7 @@ const CITIZEN_FILTERS = [
     { value: 'mine', label: 'My Submissions' },
 ] as const;
 
-export default function ShowTree({
+function ShowTreeContent({
     tree,
     measurements,
     isQaView = false,
@@ -872,5 +872,13 @@ export default function ShowTree({
                 </Card>
             </div>
         </AppLayout>
+    );
+}
+
+export default function ShowTree(props: ShowTreeProps) {
+    return (
+        <PanelViewProvider>
+            <ShowTreeContent {...props} />
+        </PanelViewProvider>
     );
 }
