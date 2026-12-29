@@ -27,7 +27,7 @@ use Illuminate\Support\Carbon;
  * @property-read Collection<int, Tree> $trees
  * @property-read int|null $trees_count
  *
- * @method static \Database\Factories\TreeSpeciesFactory factory($count = null, $state = [])
+ * @method static TreeSpeciesFactory factory($count = null, $state = [])
  * @method static \Illuminate\Database\Eloquent\Builder<static>|TreeSpecies newModelQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|TreeSpecies newQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|TreeSpecies query()

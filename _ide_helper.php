@@ -5,7 +5,7 @@
 
 /**
  * A helper file for Laravel, to provide autocomplete information to your IDE
- * Generated for Laravel 12.77.0.
+ * Generated for Laravel 12.78.0.
  *
  * This file should not be included in your code, only analyzed by your IDE!
  *
@@ -8514,8 +8514,8 @@ namespace Illuminate\Support\Facades {
         /**
          * Register an event listener with the dispatcher.
          *
-         * @param \Illuminate\Events\Queued\Closure|callable|array|class-string|string $events
-         * @param \Illuminate\Events\Queued\Closure|callable|array|class-string|null $listener
+         * @param \Illuminate\Events\QueuedClosure|callable|array|class-string|string $events
+         * @param \Illuminate\Events\QueuedClosure|callable|array|class-string|null $listener
          * @return void
          * @static
          */
@@ -15198,6 +15198,21 @@ namespace Illuminate\Support\Facades {
         {
             /** @var \Illuminate\Http\Request $instance */
             return $instance->all($keys);
+        }
+
+        /**
+         * Get the keys of non-empty input values that shadow uploaded files.
+         *
+         * Because input takes precedence over files with the same key, the data
+         * being validated would not contain the files returned by "file()".
+         *
+         * @return list<string>
+         * @static
+         */
+        public static function inputFileCollisions()
+        {
+            /** @var \Illuminate\Http\Request $instance */
+            return $instance->inputFileCollisions();
         }
 
         /**
@@ -24745,10 +24760,650 @@ namespace Illuminate\Database\Schema\Grammars {
     /**
      */
     class PostgresGrammar extends \Illuminate\Database\Schema\Grammars\Grammar {
+        /**
+         * @see \Clickbar\Magellan\Schema\Grammars\MagellanGrammar::createTypeDefinitionClosure()
+         * @param \Illuminate\Support\Fluent $column
+         * @static
+         */
+        public static function typeMagellanPoint($column)
+        {
+            return \Illuminate\Database\Schema\Grammars\PostgresGrammar::typeMagellanPoint($column);
+        }
+
+        /**
+         * @see \Clickbar\Magellan\Schema\Grammars\MagellanGrammar::createTypeDefinitionClosure()
+         * @param \Illuminate\Support\Fluent $column
+         * @static
+         */
+        public static function typeMagellanPointZ($column)
+        {
+            return \Illuminate\Database\Schema\Grammars\PostgresGrammar::typeMagellanPointZ($column);
+        }
+
+        /**
+         * @see \Clickbar\Magellan\Schema\Grammars\MagellanGrammar::createTypeDefinitionClosure()
+         * @param \Illuminate\Support\Fluent $column
+         * @static
+         */
+        public static function typeMagellanPointM($column)
+        {
+            return \Illuminate\Database\Schema\Grammars\PostgresGrammar::typeMagellanPointM($column);
+        }
+
+        /**
+         * @see \Clickbar\Magellan\Schema\Grammars\MagellanGrammar::createTypeDefinitionClosure()
+         * @param \Illuminate\Support\Fluent $column
+         * @static
+         */
+        public static function typeMagellanPointZM($column)
+        {
+            return \Illuminate\Database\Schema\Grammars\PostgresGrammar::typeMagellanPointZM($column);
+        }
+
+        /**
+         * @see \Clickbar\Magellan\Schema\Grammars\MagellanGrammar::createTypeDefinitionClosure()
+         * @param \Illuminate\Support\Fluent $column
+         * @static
+         */
+        public static function typeMagellanLineString($column)
+        {
+            return \Illuminate\Database\Schema\Grammars\PostgresGrammar::typeMagellanLineString($column);
+        }
+
+        /**
+         * @see \Clickbar\Magellan\Schema\Grammars\MagellanGrammar::createTypeDefinitionClosure()
+         * @param \Illuminate\Support\Fluent $column
+         * @static
+         */
+        public static function typeMagellanLineStringZ($column)
+        {
+            return \Illuminate\Database\Schema\Grammars\PostgresGrammar::typeMagellanLineStringZ($column);
+        }
+
+        /**
+         * @see \Clickbar\Magellan\Schema\Grammars\MagellanGrammar::createTypeDefinitionClosure()
+         * @param \Illuminate\Support\Fluent $column
+         * @static
+         */
+        public static function typeMagellanLineStringM($column)
+        {
+            return \Illuminate\Database\Schema\Grammars\PostgresGrammar::typeMagellanLineStringM($column);
+        }
+
+        /**
+         * @see \Clickbar\Magellan\Schema\Grammars\MagellanGrammar::createTypeDefinitionClosure()
+         * @param \Illuminate\Support\Fluent $column
+         * @static
+         */
+        public static function typeMagellanLineStringZM($column)
+        {
+            return \Illuminate\Database\Schema\Grammars\PostgresGrammar::typeMagellanLineStringZM($column);
+        }
+
+        /**
+         * @see \Clickbar\Magellan\Schema\Grammars\MagellanGrammar::createTypeDefinitionClosure()
+         * @param \Illuminate\Support\Fluent $column
+         * @static
+         */
+        public static function typeMagellanPolygon($column)
+        {
+            return \Illuminate\Database\Schema\Grammars\PostgresGrammar::typeMagellanPolygon($column);
+        }
+
+        /**
+         * @see \Clickbar\Magellan\Schema\Grammars\MagellanGrammar::createTypeDefinitionClosure()
+         * @param \Illuminate\Support\Fluent $column
+         * @static
+         */
+        public static function typeMagellanPolygonZ($column)
+        {
+            return \Illuminate\Database\Schema\Grammars\PostgresGrammar::typeMagellanPolygonZ($column);
+        }
+
+        /**
+         * @see \Clickbar\Magellan\Schema\Grammars\MagellanGrammar::createTypeDefinitionClosure()
+         * @param \Illuminate\Support\Fluent $column
+         * @static
+         */
+        public static function typeMagellanPolygonM($column)
+        {
+            return \Illuminate\Database\Schema\Grammars\PostgresGrammar::typeMagellanPolygonM($column);
+        }
+
+        /**
+         * @see \Clickbar\Magellan\Schema\Grammars\MagellanGrammar::createTypeDefinitionClosure()
+         * @param \Illuminate\Support\Fluent $column
+         * @static
+         */
+        public static function typeMagellanPolygonZM($column)
+        {
+            return \Illuminate\Database\Schema\Grammars\PostgresGrammar::typeMagellanPolygonZM($column);
+        }
+
+        /**
+         * @see \Clickbar\Magellan\Schema\Grammars\MagellanGrammar::createTypeDefinitionClosure()
+         * @param \Illuminate\Support\Fluent $column
+         * @static
+         */
+        public static function typeMagellanMultiPoint($column)
+        {
+            return \Illuminate\Database\Schema\Grammars\PostgresGrammar::typeMagellanMultiPoint($column);
+        }
+
+        /**
+         * @see \Clickbar\Magellan\Schema\Grammars\MagellanGrammar::createTypeDefinitionClosure()
+         * @param \Illuminate\Support\Fluent $column
+         * @static
+         */
+        public static function typeMagellanMultiPointZ($column)
+        {
+            return \Illuminate\Database\Schema\Grammars\PostgresGrammar::typeMagellanMultiPointZ($column);
+        }
+
+        /**
+         * @see \Clickbar\Magellan\Schema\Grammars\MagellanGrammar::createTypeDefinitionClosure()
+         * @param \Illuminate\Support\Fluent $column
+         * @static
+         */
+        public static function typeMagellanMultiPointM($column)
+        {
+            return \Illuminate\Database\Schema\Grammars\PostgresGrammar::typeMagellanMultiPointM($column);
+        }
+
+        /**
+         * @see \Clickbar\Magellan\Schema\Grammars\MagellanGrammar::createTypeDefinitionClosure()
+         * @param \Illuminate\Support\Fluent $column
+         * @static
+         */
+        public static function typeMagellanMultiPointZM($column)
+        {
+            return \Illuminate\Database\Schema\Grammars\PostgresGrammar::typeMagellanMultiPointZM($column);
+        }
+
+        /**
+         * @see \Clickbar\Magellan\Schema\Grammars\MagellanGrammar::createTypeDefinitionClosure()
+         * @param \Illuminate\Support\Fluent $column
+         * @static
+         */
+        public static function typeMagellanMultiLineString($column)
+        {
+            return \Illuminate\Database\Schema\Grammars\PostgresGrammar::typeMagellanMultiLineString($column);
+        }
+
+        /**
+         * @see \Clickbar\Magellan\Schema\Grammars\MagellanGrammar::createTypeDefinitionClosure()
+         * @param \Illuminate\Support\Fluent $column
+         * @static
+         */
+        public static function typeMagellanMultiLineStringZ($column)
+        {
+            return \Illuminate\Database\Schema\Grammars\PostgresGrammar::typeMagellanMultiLineStringZ($column);
+        }
+
+        /**
+         * @see \Clickbar\Magellan\Schema\Grammars\MagellanGrammar::createTypeDefinitionClosure()
+         * @param \Illuminate\Support\Fluent $column
+         * @static
+         */
+        public static function typeMagellanMultiLineStringM($column)
+        {
+            return \Illuminate\Database\Schema\Grammars\PostgresGrammar::typeMagellanMultiLineStringM($column);
+        }
+
+        /**
+         * @see \Clickbar\Magellan\Schema\Grammars\MagellanGrammar::createTypeDefinitionClosure()
+         * @param \Illuminate\Support\Fluent $column
+         * @static
+         */
+        public static function typeMagellanMultiLineStringZM($column)
+        {
+            return \Illuminate\Database\Schema\Grammars\PostgresGrammar::typeMagellanMultiLineStringZM($column);
+        }
+
+        /**
+         * @see \Clickbar\Magellan\Schema\Grammars\MagellanGrammar::createTypeDefinitionClosure()
+         * @param \Illuminate\Support\Fluent $column
+         * @static
+         */
+        public static function typeMagellanMultiPolygon($column)
+        {
+            return \Illuminate\Database\Schema\Grammars\PostgresGrammar::typeMagellanMultiPolygon($column);
+        }
+
+        /**
+         * @see \Clickbar\Magellan\Schema\Grammars\MagellanGrammar::createTypeDefinitionClosure()
+         * @param \Illuminate\Support\Fluent $column
+         * @static
+         */
+        public static function typeMagellanMultiPolygonZ($column)
+        {
+            return \Illuminate\Database\Schema\Grammars\PostgresGrammar::typeMagellanMultiPolygonZ($column);
+        }
+
+        /**
+         * @see \Clickbar\Magellan\Schema\Grammars\MagellanGrammar::createTypeDefinitionClosure()
+         * @param \Illuminate\Support\Fluent $column
+         * @static
+         */
+        public static function typeMagellanMultiPolygonM($column)
+        {
+            return \Illuminate\Database\Schema\Grammars\PostgresGrammar::typeMagellanMultiPolygonM($column);
+        }
+
+        /**
+         * @see \Clickbar\Magellan\Schema\Grammars\MagellanGrammar::createTypeDefinitionClosure()
+         * @param \Illuminate\Support\Fluent $column
+         * @static
+         */
+        public static function typeMagellanMultiPolygonZM($column)
+        {
+            return \Illuminate\Database\Schema\Grammars\PostgresGrammar::typeMagellanMultiPolygonZM($column);
+        }
+
+        /**
+         * @see \Clickbar\Magellan\Schema\Grammars\MagellanGrammar::createTypeDefinitionClosure()
+         * @param \Illuminate\Support\Fluent $column
+         * @static
+         */
+        public static function typeMagellanGeometryCollection($column)
+        {
+            return \Illuminate\Database\Schema\Grammars\PostgresGrammar::typeMagellanGeometryCollection($column);
+        }
+
+        /**
+         * @see \Clickbar\Magellan\Schema\Grammars\MagellanGrammar::createTypeDefinitionClosure()
+         * @param \Illuminate\Support\Fluent $column
+         * @static
+         */
+        public static function typeMagellanGeometryCollectionZ($column)
+        {
+            return \Illuminate\Database\Schema\Grammars\PostgresGrammar::typeMagellanGeometryCollectionZ($column);
+        }
+
+        /**
+         * @see \Clickbar\Magellan\Schema\Grammars\MagellanGrammar::createTypeDefinitionClosure()
+         * @param \Illuminate\Support\Fluent $column
+         * @static
+         */
+        public static function typeMagellanGeometryCollectionM($column)
+        {
+            return \Illuminate\Database\Schema\Grammars\PostgresGrammar::typeMagellanGeometryCollectionM($column);
+        }
+
+        /**
+         * @see \Clickbar\Magellan\Schema\Grammars\MagellanGrammar::createTypeDefinitionClosure()
+         * @param \Illuminate\Support\Fluent $column
+         * @static
+         */
+        public static function typeMagellanGeometryCollectionZM($column)
+        {
+            return \Illuminate\Database\Schema\Grammars\PostgresGrammar::typeMagellanGeometryCollectionZM($column);
+        }
+
+        /**
+         * @see \Clickbar\Magellan\Schema\Grammars\MagellanGrammar::createBoxTypeDefinitionClosure()
+         * @param \Illuminate\Support\Fluent $column
+         * @static
+         */
+        public static function typeMagellanBox2D($column)
+        {
+            return \Illuminate\Database\Schema\Grammars\PostgresGrammar::typeMagellanBox2D($column);
+        }
+
+        /**
+         * @see \Clickbar\Magellan\Schema\Grammars\MagellanGrammar::createBoxTypeDefinitionClosure()
+         * @param \Illuminate\Support\Fluent $column
+         * @static
+         */
+        public static function typeMagellanBox3D($column)
+        {
+            return \Illuminate\Database\Schema\Grammars\PostgresGrammar::typeMagellanBox3D($column);
+        }
+
+        /**
+         * @see \Clickbar\Magellan\Schema\Grammars\MagellanGrammar::typeMagellanGeography()
+         * @param \Illuminate\Support\Fluent $column
+         * @static
+         */
+        public static function typeMagellanGeography($column)
+        {
+            return \Illuminate\Database\Schema\Grammars\PostgresGrammar::typeMagellanGeography($column);
+        }
+
+        /**
+         * @see \Clickbar\Magellan\Schema\Grammars\MagellanGrammar::typeMagellanGeometry()
+         * @param \Illuminate\Support\Fluent $column
+         * @static
+         */
+        public static function typeMagellanGeometry($column)
+        {
+            return \Illuminate\Database\Schema\Grammars\PostgresGrammar::typeMagellanGeometry($column);
+        }
+
             }
     /**
      */
     class Grammar extends \Illuminate\Database\Grammar {
+        /**
+         * @see \Clickbar\Magellan\Schema\Grammars\MagellanGrammar::createTypeDefinitionClosure()
+         * @param \Illuminate\Support\Fluent $column
+         * @static
+         */
+        public static function typeMagellanPoint($column)
+        {
+            return \Illuminate\Database\Schema\Grammars\Grammar::typeMagellanPoint($column);
+        }
+
+        /**
+         * @see \Clickbar\Magellan\Schema\Grammars\MagellanGrammar::createTypeDefinitionClosure()
+         * @param \Illuminate\Support\Fluent $column
+         * @static
+         */
+        public static function typeMagellanPointZ($column)
+        {
+            return \Illuminate\Database\Schema\Grammars\Grammar::typeMagellanPointZ($column);
+        }
+
+        /**
+         * @see \Clickbar\Magellan\Schema\Grammars\MagellanGrammar::createTypeDefinitionClosure()
+         * @param \Illuminate\Support\Fluent $column
+         * @static
+         */
+        public static function typeMagellanPointM($column)
+        {
+            return \Illuminate\Database\Schema\Grammars\Grammar::typeMagellanPointM($column);
+        }
+
+        /**
+         * @see \Clickbar\Magellan\Schema\Grammars\MagellanGrammar::createTypeDefinitionClosure()
+         * @param \Illuminate\Support\Fluent $column
+         * @static
+         */
+        public static function typeMagellanPointZM($column)
+        {
+            return \Illuminate\Database\Schema\Grammars\Grammar::typeMagellanPointZM($column);
+        }
+
+        /**
+         * @see \Clickbar\Magellan\Schema\Grammars\MagellanGrammar::createTypeDefinitionClosure()
+         * @param \Illuminate\Support\Fluent $column
+         * @static
+         */
+        public static function typeMagellanLineString($column)
+        {
+            return \Illuminate\Database\Schema\Grammars\Grammar::typeMagellanLineString($column);
+        }
+
+        /**
+         * @see \Clickbar\Magellan\Schema\Grammars\MagellanGrammar::createTypeDefinitionClosure()
+         * @param \Illuminate\Support\Fluent $column
+         * @static
+         */
+        public static function typeMagellanLineStringZ($column)
+        {
+            return \Illuminate\Database\Schema\Grammars\Grammar::typeMagellanLineStringZ($column);
+        }
+
+        /**
+         * @see \Clickbar\Magellan\Schema\Grammars\MagellanGrammar::createTypeDefinitionClosure()
+         * @param \Illuminate\Support\Fluent $column
+         * @static
+         */
+        public static function typeMagellanLineStringM($column)
+        {
+            return \Illuminate\Database\Schema\Grammars\Grammar::typeMagellanLineStringM($column);
+        }
+
+        /**
+         * @see \Clickbar\Magellan\Schema\Grammars\MagellanGrammar::createTypeDefinitionClosure()
+         * @param \Illuminate\Support\Fluent $column
+         * @static
+         */
+        public static function typeMagellanLineStringZM($column)
+        {
+            return \Illuminate\Database\Schema\Grammars\Grammar::typeMagellanLineStringZM($column);
+        }
+
+        /**
+         * @see \Clickbar\Magellan\Schema\Grammars\MagellanGrammar::createTypeDefinitionClosure()
+         * @param \Illuminate\Support\Fluent $column
+         * @static
+         */
+        public static function typeMagellanPolygon($column)
+        {
+            return \Illuminate\Database\Schema\Grammars\Grammar::typeMagellanPolygon($column);
+        }
+
+        /**
+         * @see \Clickbar\Magellan\Schema\Grammars\MagellanGrammar::createTypeDefinitionClosure()
+         * @param \Illuminate\Support\Fluent $column
+         * @static
+         */
+        public static function typeMagellanPolygonZ($column)
+        {
+            return \Illuminate\Database\Schema\Grammars\Grammar::typeMagellanPolygonZ($column);
+        }
+
+        /**
+         * @see \Clickbar\Magellan\Schema\Grammars\MagellanGrammar::createTypeDefinitionClosure()
+         * @param \Illuminate\Support\Fluent $column
+         * @static
+         */
+        public static function typeMagellanPolygonM($column)
+        {
+            return \Illuminate\Database\Schema\Grammars\Grammar::typeMagellanPolygonM($column);
+        }
+
+        /**
+         * @see \Clickbar\Magellan\Schema\Grammars\MagellanGrammar::createTypeDefinitionClosure()
+         * @param \Illuminate\Support\Fluent $column
+         * @static
+         */
+        public static function typeMagellanPolygonZM($column)
+        {
+            return \Illuminate\Database\Schema\Grammars\Grammar::typeMagellanPolygonZM($column);
+        }
+
+        /**
+         * @see \Clickbar\Magellan\Schema\Grammars\MagellanGrammar::createTypeDefinitionClosure()
+         * @param \Illuminate\Support\Fluent $column
+         * @static
+         */
+        public static function typeMagellanMultiPoint($column)
+        {
+            return \Illuminate\Database\Schema\Grammars\Grammar::typeMagellanMultiPoint($column);
+        }
+
+        /**
+         * @see \Clickbar\Magellan\Schema\Grammars\MagellanGrammar::createTypeDefinitionClosure()
+         * @param \Illuminate\Support\Fluent $column
+         * @static
+         */
+        public static function typeMagellanMultiPointZ($column)
+        {
+            return \Illuminate\Database\Schema\Grammars\Grammar::typeMagellanMultiPointZ($column);
+        }
+
+        /**
+         * @see \Clickbar\Magellan\Schema\Grammars\MagellanGrammar::createTypeDefinitionClosure()
+         * @param \Illuminate\Support\Fluent $column
+         * @static
+         */
+        public static function typeMagellanMultiPointM($column)
+        {
+            return \Illuminate\Database\Schema\Grammars\Grammar::typeMagellanMultiPointM($column);
+        }
+
+        /**
+         * @see \Clickbar\Magellan\Schema\Grammars\MagellanGrammar::createTypeDefinitionClosure()
+         * @param \Illuminate\Support\Fluent $column
+         * @static
+         */
+        public static function typeMagellanMultiPointZM($column)
+        {
+            return \Illuminate\Database\Schema\Grammars\Grammar::typeMagellanMultiPointZM($column);
+        }
+
+        /**
+         * @see \Clickbar\Magellan\Schema\Grammars\MagellanGrammar::createTypeDefinitionClosure()
+         * @param \Illuminate\Support\Fluent $column
+         * @static
+         */
+        public static function typeMagellanMultiLineString($column)
+        {
+            return \Illuminate\Database\Schema\Grammars\Grammar::typeMagellanMultiLineString($column);
+        }
+
+        /**
+         * @see \Clickbar\Magellan\Schema\Grammars\MagellanGrammar::createTypeDefinitionClosure()
+         * @param \Illuminate\Support\Fluent $column
+         * @static
+         */
+        public static function typeMagellanMultiLineStringZ($column)
+        {
+            return \Illuminate\Database\Schema\Grammars\Grammar::typeMagellanMultiLineStringZ($column);
+        }
+
+        /**
+         * @see \Clickbar\Magellan\Schema\Grammars\MagellanGrammar::createTypeDefinitionClosure()
+         * @param \Illuminate\Support\Fluent $column
+         * @static
+         */
+        public static function typeMagellanMultiLineStringM($column)
+        {
+            return \Illuminate\Database\Schema\Grammars\Grammar::typeMagellanMultiLineStringM($column);
+        }
+
+        /**
+         * @see \Clickbar\Magellan\Schema\Grammars\MagellanGrammar::createTypeDefinitionClosure()
+         * @param \Illuminate\Support\Fluent $column
+         * @static
+         */
+        public static function typeMagellanMultiLineStringZM($column)
+        {
+            return \Illuminate\Database\Schema\Grammars\Grammar::typeMagellanMultiLineStringZM($column);
+        }
+
+        /**
+         * @see \Clickbar\Magellan\Schema\Grammars\MagellanGrammar::createTypeDefinitionClosure()
+         * @param \Illuminate\Support\Fluent $column
+         * @static
+         */
+        public static function typeMagellanMultiPolygon($column)
+        {
+            return \Illuminate\Database\Schema\Grammars\Grammar::typeMagellanMultiPolygon($column);
+        }
+
+        /**
+         * @see \Clickbar\Magellan\Schema\Grammars\MagellanGrammar::createTypeDefinitionClosure()
+         * @param \Illuminate\Support\Fluent $column
+         * @static
+         */
+        public static function typeMagellanMultiPolygonZ($column)
+        {
+            return \Illuminate\Database\Schema\Grammars\Grammar::typeMagellanMultiPolygonZ($column);
+        }
+
+        /**
+         * @see \Clickbar\Magellan\Schema\Grammars\MagellanGrammar::createTypeDefinitionClosure()
+         * @param \Illuminate\Support\Fluent $column
+         * @static
+         */
+        public static function typeMagellanMultiPolygonM($column)
+        {
+            return \Illuminate\Database\Schema\Grammars\Grammar::typeMagellanMultiPolygonM($column);
+        }
+
+        /**
+         * @see \Clickbar\Magellan\Schema\Grammars\MagellanGrammar::createTypeDefinitionClosure()
+         * @param \Illuminate\Support\Fluent $column
+         * @static
+         */
+        public static function typeMagellanMultiPolygonZM($column)
+        {
+            return \Illuminate\Database\Schema\Grammars\Grammar::typeMagellanMultiPolygonZM($column);
+        }
+
+        /**
+         * @see \Clickbar\Magellan\Schema\Grammars\MagellanGrammar::createTypeDefinitionClosure()
+         * @param \Illuminate\Support\Fluent $column
+         * @static
+         */
+        public static function typeMagellanGeometryCollection($column)
+        {
+            return \Illuminate\Database\Schema\Grammars\Grammar::typeMagellanGeometryCollection($column);
+        }
+
+        /**
+         * @see \Clickbar\Magellan\Schema\Grammars\MagellanGrammar::createTypeDefinitionClosure()
+         * @param \Illuminate\Support\Fluent $column
+         * @static
+         */
+        public static function typeMagellanGeometryCollectionZ($column)
+        {
+            return \Illuminate\Database\Schema\Grammars\Grammar::typeMagellanGeometryCollectionZ($column);
+        }
+
+        /**
+         * @see \Clickbar\Magellan\Schema\Grammars\MagellanGrammar::createTypeDefinitionClosure()
+         * @param \Illuminate\Support\Fluent $column
+         * @static
+         */
+        public static function typeMagellanGeometryCollectionM($column)
+        {
+            return \Illuminate\Database\Schema\Grammars\Grammar::typeMagellanGeometryCollectionM($column);
+        }
+
+        /**
+         * @see \Clickbar\Magellan\Schema\Grammars\MagellanGrammar::createTypeDefinitionClosure()
+         * @param \Illuminate\Support\Fluent $column
+         * @static
+         */
+        public static function typeMagellanGeometryCollectionZM($column)
+        {
+            return \Illuminate\Database\Schema\Grammars\Grammar::typeMagellanGeometryCollectionZM($column);
+        }
+
+        /**
+         * @see \Clickbar\Magellan\Schema\Grammars\MagellanGrammar::createBoxTypeDefinitionClosure()
+         * @param \Illuminate\Support\Fluent $column
+         * @static
+         */
+        public static function typeMagellanBox2D($column)
+        {
+            return \Illuminate\Database\Schema\Grammars\Grammar::typeMagellanBox2D($column);
+        }
+
+        /**
+         * @see \Clickbar\Magellan\Schema\Grammars\MagellanGrammar::createBoxTypeDefinitionClosure()
+         * @param \Illuminate\Support\Fluent $column
+         * @static
+         */
+        public static function typeMagellanBox3D($column)
+        {
+            return \Illuminate\Database\Schema\Grammars\Grammar::typeMagellanBox3D($column);
+        }
+
+        /**
+         * @see \Clickbar\Magellan\Schema\Grammars\MagellanGrammar::typeMagellanGeography()
+         * @param \Illuminate\Support\Fluent $column
+         * @static
+         */
+        public static function typeMagellanGeography($column)
+        {
+            return \Illuminate\Database\Schema\Grammars\Grammar::typeMagellanGeography($column);
+        }
+
+        /**
+         * @see \Clickbar\Magellan\Schema\Grammars\MagellanGrammar::typeMagellanGeometry()
+         * @param \Illuminate\Support\Fluent $column
+         * @static
+         */
+        public static function typeMagellanGeometry($column)
+        {
+            return \Illuminate\Database\Schema\Grammars\Grammar::typeMagellanGeometry($column);
+        }
+
             }
     }
 
@@ -25592,10 +26247,650 @@ namespace Illuminate\Database\Query\Grammars {
     /**
      */
     class PostgresGrammar extends \Illuminate\Database\Query\Grammars\Grammar {
+        /**
+         * @see \Clickbar\Magellan\Schema\Grammars\MagellanGrammar::createTypeDefinitionClosure()
+         * @param \Illuminate\Support\Fluent $column
+         * @static
+         */
+        public static function typeMagellanPoint($column)
+        {
+            return \Illuminate\Database\Query\Grammars\PostgresGrammar::typeMagellanPoint($column);
+        }
+
+        /**
+         * @see \Clickbar\Magellan\Schema\Grammars\MagellanGrammar::createTypeDefinitionClosure()
+         * @param \Illuminate\Support\Fluent $column
+         * @static
+         */
+        public static function typeMagellanPointZ($column)
+        {
+            return \Illuminate\Database\Query\Grammars\PostgresGrammar::typeMagellanPointZ($column);
+        }
+
+        /**
+         * @see \Clickbar\Magellan\Schema\Grammars\MagellanGrammar::createTypeDefinitionClosure()
+         * @param \Illuminate\Support\Fluent $column
+         * @static
+         */
+        public static function typeMagellanPointM($column)
+        {
+            return \Illuminate\Database\Query\Grammars\PostgresGrammar::typeMagellanPointM($column);
+        }
+
+        /**
+         * @see \Clickbar\Magellan\Schema\Grammars\MagellanGrammar::createTypeDefinitionClosure()
+         * @param \Illuminate\Support\Fluent $column
+         * @static
+         */
+        public static function typeMagellanPointZM($column)
+        {
+            return \Illuminate\Database\Query\Grammars\PostgresGrammar::typeMagellanPointZM($column);
+        }
+
+        /**
+         * @see \Clickbar\Magellan\Schema\Grammars\MagellanGrammar::createTypeDefinitionClosure()
+         * @param \Illuminate\Support\Fluent $column
+         * @static
+         */
+        public static function typeMagellanLineString($column)
+        {
+            return \Illuminate\Database\Query\Grammars\PostgresGrammar::typeMagellanLineString($column);
+        }
+
+        /**
+         * @see \Clickbar\Magellan\Schema\Grammars\MagellanGrammar::createTypeDefinitionClosure()
+         * @param \Illuminate\Support\Fluent $column
+         * @static
+         */
+        public static function typeMagellanLineStringZ($column)
+        {
+            return \Illuminate\Database\Query\Grammars\PostgresGrammar::typeMagellanLineStringZ($column);
+        }
+
+        /**
+         * @see \Clickbar\Magellan\Schema\Grammars\MagellanGrammar::createTypeDefinitionClosure()
+         * @param \Illuminate\Support\Fluent $column
+         * @static
+         */
+        public static function typeMagellanLineStringM($column)
+        {
+            return \Illuminate\Database\Query\Grammars\PostgresGrammar::typeMagellanLineStringM($column);
+        }
+
+        /**
+         * @see \Clickbar\Magellan\Schema\Grammars\MagellanGrammar::createTypeDefinitionClosure()
+         * @param \Illuminate\Support\Fluent $column
+         * @static
+         */
+        public static function typeMagellanLineStringZM($column)
+        {
+            return \Illuminate\Database\Query\Grammars\PostgresGrammar::typeMagellanLineStringZM($column);
+        }
+
+        /**
+         * @see \Clickbar\Magellan\Schema\Grammars\MagellanGrammar::createTypeDefinitionClosure()
+         * @param \Illuminate\Support\Fluent $column
+         * @static
+         */
+        public static function typeMagellanPolygon($column)
+        {
+            return \Illuminate\Database\Query\Grammars\PostgresGrammar::typeMagellanPolygon($column);
+        }
+
+        /**
+         * @see \Clickbar\Magellan\Schema\Grammars\MagellanGrammar::createTypeDefinitionClosure()
+         * @param \Illuminate\Support\Fluent $column
+         * @static
+         */
+        public static function typeMagellanPolygonZ($column)
+        {
+            return \Illuminate\Database\Query\Grammars\PostgresGrammar::typeMagellanPolygonZ($column);
+        }
+
+        /**
+         * @see \Clickbar\Magellan\Schema\Grammars\MagellanGrammar::createTypeDefinitionClosure()
+         * @param \Illuminate\Support\Fluent $column
+         * @static
+         */
+        public static function typeMagellanPolygonM($column)
+        {
+            return \Illuminate\Database\Query\Grammars\PostgresGrammar::typeMagellanPolygonM($column);
+        }
+
+        /**
+         * @see \Clickbar\Magellan\Schema\Grammars\MagellanGrammar::createTypeDefinitionClosure()
+         * @param \Illuminate\Support\Fluent $column
+         * @static
+         */
+        public static function typeMagellanPolygonZM($column)
+        {
+            return \Illuminate\Database\Query\Grammars\PostgresGrammar::typeMagellanPolygonZM($column);
+        }
+
+        /**
+         * @see \Clickbar\Magellan\Schema\Grammars\MagellanGrammar::createTypeDefinitionClosure()
+         * @param \Illuminate\Support\Fluent $column
+         * @static
+         */
+        public static function typeMagellanMultiPoint($column)
+        {
+            return \Illuminate\Database\Query\Grammars\PostgresGrammar::typeMagellanMultiPoint($column);
+        }
+
+        /**
+         * @see \Clickbar\Magellan\Schema\Grammars\MagellanGrammar::createTypeDefinitionClosure()
+         * @param \Illuminate\Support\Fluent $column
+         * @static
+         */
+        public static function typeMagellanMultiPointZ($column)
+        {
+            return \Illuminate\Database\Query\Grammars\PostgresGrammar::typeMagellanMultiPointZ($column);
+        }
+
+        /**
+         * @see \Clickbar\Magellan\Schema\Grammars\MagellanGrammar::createTypeDefinitionClosure()
+         * @param \Illuminate\Support\Fluent $column
+         * @static
+         */
+        public static function typeMagellanMultiPointM($column)
+        {
+            return \Illuminate\Database\Query\Grammars\PostgresGrammar::typeMagellanMultiPointM($column);
+        }
+
+        /**
+         * @see \Clickbar\Magellan\Schema\Grammars\MagellanGrammar::createTypeDefinitionClosure()
+         * @param \Illuminate\Support\Fluent $column
+         * @static
+         */
+        public static function typeMagellanMultiPointZM($column)
+        {
+            return \Illuminate\Database\Query\Grammars\PostgresGrammar::typeMagellanMultiPointZM($column);
+        }
+
+        /**
+         * @see \Clickbar\Magellan\Schema\Grammars\MagellanGrammar::createTypeDefinitionClosure()
+         * @param \Illuminate\Support\Fluent $column
+         * @static
+         */
+        public static function typeMagellanMultiLineString($column)
+        {
+            return \Illuminate\Database\Query\Grammars\PostgresGrammar::typeMagellanMultiLineString($column);
+        }
+
+        /**
+         * @see \Clickbar\Magellan\Schema\Grammars\MagellanGrammar::createTypeDefinitionClosure()
+         * @param \Illuminate\Support\Fluent $column
+         * @static
+         */
+        public static function typeMagellanMultiLineStringZ($column)
+        {
+            return \Illuminate\Database\Query\Grammars\PostgresGrammar::typeMagellanMultiLineStringZ($column);
+        }
+
+        /**
+         * @see \Clickbar\Magellan\Schema\Grammars\MagellanGrammar::createTypeDefinitionClosure()
+         * @param \Illuminate\Support\Fluent $column
+         * @static
+         */
+        public static function typeMagellanMultiLineStringM($column)
+        {
+            return \Illuminate\Database\Query\Grammars\PostgresGrammar::typeMagellanMultiLineStringM($column);
+        }
+
+        /**
+         * @see \Clickbar\Magellan\Schema\Grammars\MagellanGrammar::createTypeDefinitionClosure()
+         * @param \Illuminate\Support\Fluent $column
+         * @static
+         */
+        public static function typeMagellanMultiLineStringZM($column)
+        {
+            return \Illuminate\Database\Query\Grammars\PostgresGrammar::typeMagellanMultiLineStringZM($column);
+        }
+
+        /**
+         * @see \Clickbar\Magellan\Schema\Grammars\MagellanGrammar::createTypeDefinitionClosure()
+         * @param \Illuminate\Support\Fluent $column
+         * @static
+         */
+        public static function typeMagellanMultiPolygon($column)
+        {
+            return \Illuminate\Database\Query\Grammars\PostgresGrammar::typeMagellanMultiPolygon($column);
+        }
+
+        /**
+         * @see \Clickbar\Magellan\Schema\Grammars\MagellanGrammar::createTypeDefinitionClosure()
+         * @param \Illuminate\Support\Fluent $column
+         * @static
+         */
+        public static function typeMagellanMultiPolygonZ($column)
+        {
+            return \Illuminate\Database\Query\Grammars\PostgresGrammar::typeMagellanMultiPolygonZ($column);
+        }
+
+        /**
+         * @see \Clickbar\Magellan\Schema\Grammars\MagellanGrammar::createTypeDefinitionClosure()
+         * @param \Illuminate\Support\Fluent $column
+         * @static
+         */
+        public static function typeMagellanMultiPolygonM($column)
+        {
+            return \Illuminate\Database\Query\Grammars\PostgresGrammar::typeMagellanMultiPolygonM($column);
+        }
+
+        /**
+         * @see \Clickbar\Magellan\Schema\Grammars\MagellanGrammar::createTypeDefinitionClosure()
+         * @param \Illuminate\Support\Fluent $column
+         * @static
+         */
+        public static function typeMagellanMultiPolygonZM($column)
+        {
+            return \Illuminate\Database\Query\Grammars\PostgresGrammar::typeMagellanMultiPolygonZM($column);
+        }
+
+        /**
+         * @see \Clickbar\Magellan\Schema\Grammars\MagellanGrammar::createTypeDefinitionClosure()
+         * @param \Illuminate\Support\Fluent $column
+         * @static
+         */
+        public static function typeMagellanGeometryCollection($column)
+        {
+            return \Illuminate\Database\Query\Grammars\PostgresGrammar::typeMagellanGeometryCollection($column);
+        }
+
+        /**
+         * @see \Clickbar\Magellan\Schema\Grammars\MagellanGrammar::createTypeDefinitionClosure()
+         * @param \Illuminate\Support\Fluent $column
+         * @static
+         */
+        public static function typeMagellanGeometryCollectionZ($column)
+        {
+            return \Illuminate\Database\Query\Grammars\PostgresGrammar::typeMagellanGeometryCollectionZ($column);
+        }
+
+        /**
+         * @see \Clickbar\Magellan\Schema\Grammars\MagellanGrammar::createTypeDefinitionClosure()
+         * @param \Illuminate\Support\Fluent $column
+         * @static
+         */
+        public static function typeMagellanGeometryCollectionM($column)
+        {
+            return \Illuminate\Database\Query\Grammars\PostgresGrammar::typeMagellanGeometryCollectionM($column);
+        }
+
+        /**
+         * @see \Clickbar\Magellan\Schema\Grammars\MagellanGrammar::createTypeDefinitionClosure()
+         * @param \Illuminate\Support\Fluent $column
+         * @static
+         */
+        public static function typeMagellanGeometryCollectionZM($column)
+        {
+            return \Illuminate\Database\Query\Grammars\PostgresGrammar::typeMagellanGeometryCollectionZM($column);
+        }
+
+        /**
+         * @see \Clickbar\Magellan\Schema\Grammars\MagellanGrammar::createBoxTypeDefinitionClosure()
+         * @param \Illuminate\Support\Fluent $column
+         * @static
+         */
+        public static function typeMagellanBox2D($column)
+        {
+            return \Illuminate\Database\Query\Grammars\PostgresGrammar::typeMagellanBox2D($column);
+        }
+
+        /**
+         * @see \Clickbar\Magellan\Schema\Grammars\MagellanGrammar::createBoxTypeDefinitionClosure()
+         * @param \Illuminate\Support\Fluent $column
+         * @static
+         */
+        public static function typeMagellanBox3D($column)
+        {
+            return \Illuminate\Database\Query\Grammars\PostgresGrammar::typeMagellanBox3D($column);
+        }
+
+        /**
+         * @see \Clickbar\Magellan\Schema\Grammars\MagellanGrammar::typeMagellanGeography()
+         * @param \Illuminate\Support\Fluent $column
+         * @static
+         */
+        public static function typeMagellanGeography($column)
+        {
+            return \Illuminate\Database\Query\Grammars\PostgresGrammar::typeMagellanGeography($column);
+        }
+
+        /**
+         * @see \Clickbar\Magellan\Schema\Grammars\MagellanGrammar::typeMagellanGeometry()
+         * @param \Illuminate\Support\Fluent $column
+         * @static
+         */
+        public static function typeMagellanGeometry($column)
+        {
+            return \Illuminate\Database\Query\Grammars\PostgresGrammar::typeMagellanGeometry($column);
+        }
+
             }
     /**
      */
     class Grammar extends \Illuminate\Database\Grammar {
+        /**
+         * @see \Clickbar\Magellan\Schema\Grammars\MagellanGrammar::createTypeDefinitionClosure()
+         * @param \Illuminate\Support\Fluent $column
+         * @static
+         */
+        public static function typeMagellanPoint($column)
+        {
+            return \Illuminate\Database\Query\Grammars\Grammar::typeMagellanPoint($column);
+        }
+
+        /**
+         * @see \Clickbar\Magellan\Schema\Grammars\MagellanGrammar::createTypeDefinitionClosure()
+         * @param \Illuminate\Support\Fluent $column
+         * @static
+         */
+        public static function typeMagellanPointZ($column)
+        {
+            return \Illuminate\Database\Query\Grammars\Grammar::typeMagellanPointZ($column);
+        }
+
+        /**
+         * @see \Clickbar\Magellan\Schema\Grammars\MagellanGrammar::createTypeDefinitionClosure()
+         * @param \Illuminate\Support\Fluent $column
+         * @static
+         */
+        public static function typeMagellanPointM($column)
+        {
+            return \Illuminate\Database\Query\Grammars\Grammar::typeMagellanPointM($column);
+        }
+
+        /**
+         * @see \Clickbar\Magellan\Schema\Grammars\MagellanGrammar::createTypeDefinitionClosure()
+         * @param \Illuminate\Support\Fluent $column
+         * @static
+         */
+        public static function typeMagellanPointZM($column)
+        {
+            return \Illuminate\Database\Query\Grammars\Grammar::typeMagellanPointZM($column);
+        }
+
+        /**
+         * @see \Clickbar\Magellan\Schema\Grammars\MagellanGrammar::createTypeDefinitionClosure()
+         * @param \Illuminate\Support\Fluent $column
+         * @static
+         */
+        public static function typeMagellanLineString($column)
+        {
+            return \Illuminate\Database\Query\Grammars\Grammar::typeMagellanLineString($column);
+        }
+
+        /**
+         * @see \Clickbar\Magellan\Schema\Grammars\MagellanGrammar::createTypeDefinitionClosure()
+         * @param \Illuminate\Support\Fluent $column
+         * @static
+         */
+        public static function typeMagellanLineStringZ($column)
+        {
+            return \Illuminate\Database\Query\Grammars\Grammar::typeMagellanLineStringZ($column);
+        }
+
+        /**
+         * @see \Clickbar\Magellan\Schema\Grammars\MagellanGrammar::createTypeDefinitionClosure()
+         * @param \Illuminate\Support\Fluent $column
+         * @static
+         */
+        public static function typeMagellanLineStringM($column)
+        {
+            return \Illuminate\Database\Query\Grammars\Grammar::typeMagellanLineStringM($column);
+        }
+
+        /**
+         * @see \Clickbar\Magellan\Schema\Grammars\MagellanGrammar::createTypeDefinitionClosure()
+         * @param \Illuminate\Support\Fluent $column
+         * @static
+         */
+        public static function typeMagellanLineStringZM($column)
+        {
+            return \Illuminate\Database\Query\Grammars\Grammar::typeMagellanLineStringZM($column);
+        }
+
+        /**
+         * @see \Clickbar\Magellan\Schema\Grammars\MagellanGrammar::createTypeDefinitionClosure()
+         * @param \Illuminate\Support\Fluent $column
+         * @static
+         */
+        public static function typeMagellanPolygon($column)
+        {
+            return \Illuminate\Database\Query\Grammars\Grammar::typeMagellanPolygon($column);
+        }
+
+        /**
+         * @see \Clickbar\Magellan\Schema\Grammars\MagellanGrammar::createTypeDefinitionClosure()
+         * @param \Illuminate\Support\Fluent $column
+         * @static
+         */
+        public static function typeMagellanPolygonZ($column)
+        {
+            return \Illuminate\Database\Query\Grammars\Grammar::typeMagellanPolygonZ($column);
+        }
+
+        /**
+         * @see \Clickbar\Magellan\Schema\Grammars\MagellanGrammar::createTypeDefinitionClosure()
+         * @param \Illuminate\Support\Fluent $column
+         * @static
+         */
+        public static function typeMagellanPolygonM($column)
+        {
+            return \Illuminate\Database\Query\Grammars\Grammar::typeMagellanPolygonM($column);
+        }
+
+        /**
+         * @see \Clickbar\Magellan\Schema\Grammars\MagellanGrammar::createTypeDefinitionClosure()
+         * @param \Illuminate\Support\Fluent $column
+         * @static
+         */
+        public static function typeMagellanPolygonZM($column)
+        {
+            return \Illuminate\Database\Query\Grammars\Grammar::typeMagellanPolygonZM($column);
+        }
+
+        /**
+         * @see \Clickbar\Magellan\Schema\Grammars\MagellanGrammar::createTypeDefinitionClosure()
+         * @param \Illuminate\Support\Fluent $column
+         * @static
+         */
+        public static function typeMagellanMultiPoint($column)
+        {
+            return \Illuminate\Database\Query\Grammars\Grammar::typeMagellanMultiPoint($column);
+        }
+
+        /**
+         * @see \Clickbar\Magellan\Schema\Grammars\MagellanGrammar::createTypeDefinitionClosure()
+         * @param \Illuminate\Support\Fluent $column
+         * @static
+         */
+        public static function typeMagellanMultiPointZ($column)
+        {
+            return \Illuminate\Database\Query\Grammars\Grammar::typeMagellanMultiPointZ($column);
+        }
+
+        /**
+         * @see \Clickbar\Magellan\Schema\Grammars\MagellanGrammar::createTypeDefinitionClosure()
+         * @param \Illuminate\Support\Fluent $column
+         * @static
+         */
+        public static function typeMagellanMultiPointM($column)
+        {
+            return \Illuminate\Database\Query\Grammars\Grammar::typeMagellanMultiPointM($column);
+        }
+
+        /**
+         * @see \Clickbar\Magellan\Schema\Grammars\MagellanGrammar::createTypeDefinitionClosure()
+         * @param \Illuminate\Support\Fluent $column
+         * @static
+         */
+        public static function typeMagellanMultiPointZM($column)
+        {
+            return \Illuminate\Database\Query\Grammars\Grammar::typeMagellanMultiPointZM($column);
+        }
+
+        /**
+         * @see \Clickbar\Magellan\Schema\Grammars\MagellanGrammar::createTypeDefinitionClosure()
+         * @param \Illuminate\Support\Fluent $column
+         * @static
+         */
+        public static function typeMagellanMultiLineString($column)
+        {
+            return \Illuminate\Database\Query\Grammars\Grammar::typeMagellanMultiLineString($column);
+        }
+
+        /**
+         * @see \Clickbar\Magellan\Schema\Grammars\MagellanGrammar::createTypeDefinitionClosure()
+         * @param \Illuminate\Support\Fluent $column
+         * @static
+         */
+        public static function typeMagellanMultiLineStringZ($column)
+        {
+            return \Illuminate\Database\Query\Grammars\Grammar::typeMagellanMultiLineStringZ($column);
+        }
+
+        /**
+         * @see \Clickbar\Magellan\Schema\Grammars\MagellanGrammar::createTypeDefinitionClosure()
+         * @param \Illuminate\Support\Fluent $column
+         * @static
+         */
+        public static function typeMagellanMultiLineStringM($column)
+        {
+            return \Illuminate\Database\Query\Grammars\Grammar::typeMagellanMultiLineStringM($column);
+        }
+
+        /**
+         * @see \Clickbar\Magellan\Schema\Grammars\MagellanGrammar::createTypeDefinitionClosure()
+         * @param \Illuminate\Support\Fluent $column
+         * @static
+         */
+        public static function typeMagellanMultiLineStringZM($column)
+        {
+            return \Illuminate\Database\Query\Grammars\Grammar::typeMagellanMultiLineStringZM($column);
+        }
+
+        /**
+         * @see \Clickbar\Magellan\Schema\Grammars\MagellanGrammar::createTypeDefinitionClosure()
+         * @param \Illuminate\Support\Fluent $column
+         * @static
+         */
+        public static function typeMagellanMultiPolygon($column)
+        {
+            return \Illuminate\Database\Query\Grammars\Grammar::typeMagellanMultiPolygon($column);
+        }
+
+        /**
+         * @see \Clickbar\Magellan\Schema\Grammars\MagellanGrammar::createTypeDefinitionClosure()
+         * @param \Illuminate\Support\Fluent $column
+         * @static
+         */
+        public static function typeMagellanMultiPolygonZ($column)
+        {
+            return \Illuminate\Database\Query\Grammars\Grammar::typeMagellanMultiPolygonZ($column);
+        }
+
+        /**
+         * @see \Clickbar\Magellan\Schema\Grammars\MagellanGrammar::createTypeDefinitionClosure()
+         * @param \Illuminate\Support\Fluent $column
+         * @static
+         */
+        public static function typeMagellanMultiPolygonM($column)
+        {
+            return \Illuminate\Database\Query\Grammars\Grammar::typeMagellanMultiPolygonM($column);
+        }
+
+        /**
+         * @see \Clickbar\Magellan\Schema\Grammars\MagellanGrammar::createTypeDefinitionClosure()
+         * @param \Illuminate\Support\Fluent $column
+         * @static
+         */
+        public static function typeMagellanMultiPolygonZM($column)
+        {
+            return \Illuminate\Database\Query\Grammars\Grammar::typeMagellanMultiPolygonZM($column);
+        }
+
+        /**
+         * @see \Clickbar\Magellan\Schema\Grammars\MagellanGrammar::createTypeDefinitionClosure()
+         * @param \Illuminate\Support\Fluent $column
+         * @static
+         */
+        public static function typeMagellanGeometryCollection($column)
+        {
+            return \Illuminate\Database\Query\Grammars\Grammar::typeMagellanGeometryCollection($column);
+        }
+
+        /**
+         * @see \Clickbar\Magellan\Schema\Grammars\MagellanGrammar::createTypeDefinitionClosure()
+         * @param \Illuminate\Support\Fluent $column
+         * @static
+         */
+        public static function typeMagellanGeometryCollectionZ($column)
+        {
+            return \Illuminate\Database\Query\Grammars\Grammar::typeMagellanGeometryCollectionZ($column);
+        }
+
+        /**
+         * @see \Clickbar\Magellan\Schema\Grammars\MagellanGrammar::createTypeDefinitionClosure()
+         * @param \Illuminate\Support\Fluent $column
+         * @static
+         */
+        public static function typeMagellanGeometryCollectionM($column)
+        {
+            return \Illuminate\Database\Query\Grammars\Grammar::typeMagellanGeometryCollectionM($column);
+        }
+
+        /**
+         * @see \Clickbar\Magellan\Schema\Grammars\MagellanGrammar::createTypeDefinitionClosure()
+         * @param \Illuminate\Support\Fluent $column
+         * @static
+         */
+        public static function typeMagellanGeometryCollectionZM($column)
+        {
+            return \Illuminate\Database\Query\Grammars\Grammar::typeMagellanGeometryCollectionZM($column);
+        }
+
+        /**
+         * @see \Clickbar\Magellan\Schema\Grammars\MagellanGrammar::createBoxTypeDefinitionClosure()
+         * @param \Illuminate\Support\Fluent $column
+         * @static
+         */
+        public static function typeMagellanBox2D($column)
+        {
+            return \Illuminate\Database\Query\Grammars\Grammar::typeMagellanBox2D($column);
+        }
+
+        /**
+         * @see \Clickbar\Magellan\Schema\Grammars\MagellanGrammar::createBoxTypeDefinitionClosure()
+         * @param \Illuminate\Support\Fluent $column
+         * @static
+         */
+        public static function typeMagellanBox3D($column)
+        {
+            return \Illuminate\Database\Query\Grammars\Grammar::typeMagellanBox3D($column);
+        }
+
+        /**
+         * @see \Clickbar\Magellan\Schema\Grammars\MagellanGrammar::typeMagellanGeography()
+         * @param \Illuminate\Support\Fluent $column
+         * @static
+         */
+        public static function typeMagellanGeography($column)
+        {
+            return \Illuminate\Database\Query\Grammars\Grammar::typeMagellanGeography($column);
+        }
+
+        /**
+         * @see \Clickbar\Magellan\Schema\Grammars\MagellanGrammar::typeMagellanGeometry()
+         * @param \Illuminate\Support\Fluent $column
+         * @static
+         */
+        public static function typeMagellanGeometry($column)
+        {
+            return \Illuminate\Database\Query\Grammars\Grammar::typeMagellanGeometry($column);
+        }
+
             }
     }
 
@@ -25916,7 +27211,7 @@ namespace  {
          * @return ($id is (\Illuminate\Contracts\Support\Arrayable<array-key, mixed>|array<mixed>) ? \Illuminate\Database\Eloquent\Collection<int, TModel> : TModel|null)
          * @static
          */
-        public static function find($id, $columns = [])
+        public static function find($id, $columns = ['*'])
         {
             /** @var \Illuminate\Database\Eloquent\Builder $instance */
             return $instance->find($id, $columns);
@@ -25932,7 +27227,7 @@ namespace  {
          * @throws \Illuminate\Database\MultipleRecordsFoundException
          * @static
          */
-        public static function findSole($id, $columns = [])
+        public static function findSole($id, $columns = ['*'])
         {
             /** @var \Illuminate\Database\Eloquent\Builder $instance */
             return $instance->findSole($id, $columns);
@@ -25946,7 +27241,7 @@ namespace  {
          * @return \Illuminate\Database\Eloquent\Collection<int, TModel>
          * @static
          */
-        public static function findMany($ids, $columns = [])
+        public static function findMany($ids, $columns = ['*'])
         {
             /** @var \Illuminate\Database\Eloquent\Builder $instance */
             return $instance->findMany($ids, $columns);
@@ -25961,7 +27256,7 @@ namespace  {
          * @throws \Illuminate\Database\Eloquent\ModelNotFoundException<TModel>
          * @static
          */
-        public static function findOrFail($id, $columns = [])
+        public static function findOrFail($id, $columns = ['*'])
         {
             /** @var \Illuminate\Database\Eloquent\Builder $instance */
             return $instance->findOrFail($id, $columns);
@@ -25975,7 +27270,7 @@ namespace  {
          * @return ($id is (\Illuminate\Contracts\Support\Arrayable<array-key, mixed>|array<mixed>) ? \Illuminate\Database\Eloquent\Collection<int, TModel> : TModel)
          * @static
          */
-        public static function findOrNew($id, $columns = [])
+        public static function findOrNew($id, $columns = ['*'])
         {
             /** @var \Illuminate\Database\Eloquent\Builder $instance */
             return $instance->findOrNew($id, $columns);
@@ -25994,7 +27289,7 @@ namespace  {
          * )
          * @static
          */
-        public static function findOr($id, $columns = [], $callback = null)
+        public static function findOr($id, $columns = ['*'], $callback = null)
         {
             /** @var \Illuminate\Database\Eloquent\Builder $instance */
             return $instance->findOr($id, $columns, $callback);
@@ -26078,7 +27373,7 @@ namespace  {
          * @throws \Illuminate\Database\Eloquent\ModelNotFoundException<TModel>
          * @static
          */
-        public static function firstOrFail($columns = [])
+        public static function firstOrFail($columns = ['*'])
         {
             /** @var \Illuminate\Database\Eloquent\Builder $instance */
             return $instance->firstOrFail($columns);
@@ -26093,7 +27388,7 @@ namespace  {
          * @return TModel|TValue
          * @static
          */
-        public static function firstOr($columns = [], $callback = null)
+        public static function firstOr($columns = ['*'], $callback = null)
         {
             /** @var \Illuminate\Database\Eloquent\Builder $instance */
             return $instance->firstOr($columns, $callback);
@@ -26108,7 +27403,7 @@ namespace  {
          * @throws \Illuminate\Database\MultipleRecordsFoundException
          * @static
          */
-        public static function sole($columns = [])
+        public static function sole($columns = ['*'])
         {
             /** @var \Illuminate\Database\Eloquent\Builder $instance */
             return $instance->sole($columns);
@@ -26163,7 +27458,7 @@ namespace  {
          * @return \Illuminate\Database\Eloquent\Collection<int, TModel>
          * @static
          */
-        public static function get($columns = [])
+        public static function get($columns = ['*'])
         {
             /** @var \Illuminate\Database\Eloquent\Builder $instance */
             return $instance->get($columns);
@@ -26176,7 +27471,7 @@ namespace  {
          * @return array<int, TModel>
          * @static
          */
-        public static function getModels($columns = [])
+        public static function getModels($columns = ['*'])
         {
             /** @var \Illuminate\Database\Eloquent\Builder $instance */
             return $instance->getModels($columns);
@@ -26258,7 +27553,7 @@ namespace  {
          * @throws \InvalidArgumentException
          * @static
          */
-        public static function paginate($perPage = null, $columns = [], $pageName = 'page', $page = null, $total = null)
+        public static function paginate($perPage = null, $columns = ['*'], $pageName = 'page', $page = null, $total = null)
         {
             /** @var \Illuminate\Database\Eloquent\Builder $instance */
             return $instance->paginate($perPage, $columns, $pageName, $page, $total);
@@ -26273,7 +27568,7 @@ namespace  {
          * @return \Illuminate\Pagination\Paginator<int, TModel>
          * @static
          */
-        public static function simplePaginate($perPage = null, $columns = [], $pageName = 'page', $page = null)
+        public static function simplePaginate($perPage = null, $columns = ['*'], $pageName = 'page', $page = null)
         {
             /** @var \Illuminate\Database\Eloquent\Builder $instance */
             return $instance->simplePaginate($perPage, $columns, $pageName, $page);
@@ -26288,7 +27583,7 @@ namespace  {
          * @return \Illuminate\Pagination\CursorPaginator<int, TModel>
          * @static
          */
-        public static function cursorPaginate($perPage = null, $columns = [], $cursorName = 'cursor', $cursor = null)
+        public static function cursorPaginate($perPage = null, $columns = ['*'], $cursorName = 'cursor', $cursor = null)
         {
             /** @var \Illuminate\Database\Eloquent\Builder $instance */
             return $instance->cursorPaginate($perPage, $columns, $cursorName, $cursor);
@@ -26849,7 +28144,7 @@ namespace  {
          * @return TValue|null
          * @static
          */
-        public static function first($columns = [])
+        public static function first($columns = ['*'])
         {
             /** @var \Illuminate\Database\Eloquent\Builder $instance */
             return $instance->first($columns);
@@ -26864,7 +28159,7 @@ namespace  {
          * @throws \Illuminate\Database\MultipleRecordsFoundException
          * @static
          */
-        public static function baseSole($columns = [])
+        public static function baseSole($columns = ['*'])
         {
             /** @var \Illuminate\Database\Eloquent\Builder $instance */
             return $instance->baseSole($columns);
@@ -27599,7 +28894,7 @@ namespace  {
          * @return \Illuminate\Database\Eloquent\Builder<static>
          * @static
          */
-        public static function select($columns = [])
+        public static function select($columns = ['*'])
         {
             /** @var \Illuminate\Database\Query\Builder $instance */
             return $instance->select($columns);
@@ -29687,7 +30982,7 @@ namespace  {
          * @return int<0, max>
          * @static
          */
-        public static function getCountForPagination($columns = [])
+        public static function getCountForPagination($columns = ['*'])
         {
             /** @var \Illuminate\Database\Query\Builder $instance */
             return $instance->getCountForPagination($columns);
@@ -29839,7 +31134,7 @@ namespace  {
          * @return mixed
          * @static
          */
-        public static function aggregate($function, $columns = [])
+        public static function aggregate($function, $columns = ['*'])
         {
             /** @var \Illuminate\Database\Query\Builder $instance */
             return $instance->aggregate($function, $columns);
@@ -29853,7 +31148,7 @@ namespace  {
          * @return float|int
          * @static
          */
-        public static function numericAggregate($function, $columns = [])
+        public static function numericAggregate($function, $columns = ['*'])
         {
             /** @var \Illuminate\Database\Query\Builder $instance */
             return $instance->numericAggregate($function, $columns);

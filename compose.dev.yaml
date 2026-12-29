@@ -89,6 +89,7 @@ services:
       POSTGRES_PASSWORD: ${DB_PASSWORD}
     volumes:
       - pg_data_local:/var/lib/postgresql
+      - ./docker/postgres/init-testing-db.sql:/docker-entrypoint-initdb.d/01-create-testing-db.sql:ro
     healthcheck:
       test: [ "CMD-SHELL", "pg_isready -U ${DB_USERNAME:-treescope} -d ${DB_DATABASE:-treescope}" ]
       interval: 5s

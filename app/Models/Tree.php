@@ -31,7 +31,7 @@ use Illuminate\Support\Carbon;
  * @property-read TreeSpecies $treeSpecies
  * @property-read User $user
  *
- * @method static \Database\Factories\TreeFactory factory($count = null, $state = [])
+ * @method static TreeFactory factory($count = null, $state = [])
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Tree newModelQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Tree newQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|Tree query()

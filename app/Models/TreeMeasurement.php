@@ -32,7 +32,7 @@ use Illuminate\Support\Carbon;
  * @property-read int|null $tree_photos_count
  * @property-read User $user
  *
- * @method static \Database\Factories\TreeMeasurementFactory factory($count = null, $state = [])
+ * @method static TreeMeasurementFactory factory($count = null, $state = [])
  * @method static \Illuminate\Database\Eloquent\Builder<static>|TreeMeasurement newModelQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|TreeMeasurement newQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|TreeMeasurement query()

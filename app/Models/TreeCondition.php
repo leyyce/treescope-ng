@@ -19,7 +19,7 @@ use Illuminate\Support\Carbon;
  * @property-read Collection<int, Tree> $trees
  * @property-read int|null $trees_count
  *
- * @method static \Database\Factories\TreeConditionFactory factory($count = null, $state = [])
+ * @method static TreeConditionFactory factory($count = null, $state = [])
  * @method static \Illuminate\Database\Eloquent\Builder<static>|TreeCondition newModelQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|TreeCondition newQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|TreeCondition query()

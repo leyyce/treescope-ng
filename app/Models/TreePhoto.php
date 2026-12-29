@@ -25,7 +25,7 @@ use Illuminate\Support\Facades\Storage;
  * @property-read mixed $url
  * @property-read User $user
  *
- * @method static \Database\Factories\TreePhotoFactory factory($count = null, $state = [])
+ * @method static TreePhotoFactory factory($count = null, $state = [])
  * @method static \Illuminate\Database\Eloquent\Builder<static>|TreePhoto newModelQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|TreePhoto newQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|TreePhoto query()

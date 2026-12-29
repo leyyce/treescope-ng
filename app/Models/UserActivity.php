@@ -20,7 +20,7 @@ use Illuminate\Support\Carbon;
  * @property Carbon|null $updated_at
  * @property-read User $user
  *
- * @method static \Database\Factories\UserActivityFactory factory($count = null, $state = [])
+ * @method static UserActivityFactory factory($count = null, $state = [])
  * @method static \Illuminate\Database\Eloquent\Builder<static>|UserActivity newModelQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|UserActivity newQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|UserActivity query()

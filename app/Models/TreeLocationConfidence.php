@@ -19,7 +19,7 @@ use Illuminate\Support\Carbon;
  * @property-read Collection<int, Tree> $trees
  * @property-read int|null $trees_count
  *
- * @method static \Database\Factories\TreeLocationConfidenceFactory factory($count = null, $state = [])
+ * @method static TreeLocationConfidenceFactory factory($count = null, $state = [])
  * @method static \Illuminate\Database\Eloquent\Builder<static>|TreeLocationConfidence newModelQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|TreeLocationConfidence newQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|TreeLocationConfidence query()

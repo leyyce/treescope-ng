@@ -19,7 +19,7 @@ use Illuminate\Support\Carbon;
  * @property-read Collection<int, User> $users
  * @property-read int|null $users_count
  *
- * @method static \Database\Factories\TrustLevelFactory factory($count = null, $state = [])
+ * @method static TrustLevelFactory factory($count = null, $state = [])
  * @method static \Illuminate\Database\Eloquent\Builder<static>|TrustLevel newModelQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|TrustLevel newQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|TrustLevel query()
